@@ -24,7 +24,7 @@ app = FastAPI(
     title="智研 AI 法律系統 API",
     description="以分層架構、強制引用政策與安全路由為核心的台灣法律 AI API",
     version="3.08.0",
-    contact={"name": "Lucien", "email": "Lucien127@proton.me"},
+    contact={"name": "Lucien", "email": "l62665348@proton.me"},
 )
 
 

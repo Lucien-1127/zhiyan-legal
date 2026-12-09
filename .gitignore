@@ -44,3 +44,9 @@ data/zhiyan.db
 *.db
 *.sqlite
 *.sqlite3
+
+# SQLite WAL/SHM journal files
+*.sqlite3-shm
+*.sqlite3-wal
+*-shm
+*-wal

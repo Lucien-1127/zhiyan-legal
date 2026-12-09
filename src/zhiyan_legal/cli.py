@@ -57,6 +57,28 @@ def print_task_list() -> None:
         print(f"  {'':15s}  範例關鍵字：{kw_str}\n")
 
 
+def _run_verify(args) -> None:
+    """查證入口：呼叫 canonical retriever，回傳結構化 Evidence JSON。
+
+    與 dry-run 明確區分：dry-run 只組 prompt；本入口實際呼叫查證工具，
+    回傳來源定位、原文、版本、適用時點、查詢時間與查證狀態。
+    """
+
+    from .application.retriever import retrieve_judgments, retrieve_law_articles
+
+    if args.verify_judgment:
+        payload = asyncio.run(retrieve_judgments(args.verify_judgment))
+    else:
+        payload = asyncio.run(
+            retrieve_law_articles(
+                law_name=args.verify_law or "",
+                pcode=args.pcode or "",
+                article_no=args.article or "",
+            )
+        )
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="智研AI法律工作站 — Zhiyan AI Legal System",
@@ -84,6 +106,14 @@ Examples:
                         help="啟用模擬模式（接受假設前提推演）")
     parser.add_argument("--output", choices=["text", "json"], default="text",
                         help="輸出格式（預設 text，json 輸出結構化資料）")
+    parser.add_argument("--verify-law", metavar="NAME", default=None,
+                        help="查證法規條文並回傳結構化 Evidence")
+    parser.add_argument("--verify-judgment", metavar="KEYWORD", default=None,
+                        help="查證判決並回傳結構化 Evidence")
+    parser.add_argument("--article", metavar="NO", default="",
+                        help="配合 --verify-law 指定條號")
+    parser.add_argument("--pcode", metavar="PCODE", default="",
+                        help="配合 --verify-law 指定法規代碼（取代名稱解析）")
 
     args = parser.parse_args()
 
@@ -93,6 +123,11 @@ Examples:
     # ── --list-tasks ──
     if args.list_tasks:
         print_task_list()
+        return
+
+    # ── 查證入口（verify）：查證後回傳結構化 Evidence，不做模型推論 ──
+    if args.verify_law or args.verify_judgment:
+        _run_verify(args)
         return
 
     # ── Require query ──

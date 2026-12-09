@@ -7,7 +7,7 @@ name = "zhiyan-legal"
 version = "3.8.0"
 description = "智研AI法律工作站 — A reproducible study of citation-grounding and safety-routing for legal LLMs"
 authors = [
-    {name = "Lucien", email = "ysga1127@gmail.com"}
+    {name = "Lucien", email = "l62665348@proton.me"}
 ]
 readme = "README.md"
 license = "MIT"

@@ -207,4 +207,10 @@ The project is in beta and is not a substitute for legal advice. See the [docume
 
 ## License
 
-[MIT](LICENSE) © Lucien
+Zhiyan is released under the [MIT License](LICENSE).
+
+© 2026 Lucien (Lucien-1127) <l62665348@proton.me>
+
+- 原始碼授權：MIT License（詳見 [LICENSE](LICENSE)）。
+- 引用本專案研究時，請參照 [CITATION.cff](CITATION.cff)。
+- 聯絡作者：l62665348@proton.me。
