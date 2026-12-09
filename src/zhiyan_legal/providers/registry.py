@@ -32,6 +32,7 @@ class ProviderConfig:
     default_model: str
     priority: int
     timeout_seconds: float = 60.0
+    requires_api_key: bool = True
 
     def __post_init__(self) -> None:
         if not self.name.strip():
@@ -39,7 +40,7 @@ class ProviderConfig:
         parsed = urlparse(self.base_url)
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             raise ValueError("provider base_url must be an absolute HTTP(S) URL")
-        if not self.api_key.strip():
+        if self.requires_api_key and not self.api_key.strip():
             raise ValueError("provider api_key must not be empty")
         if not self.default_model.strip():
             raise ValueError("provider default_model must not be empty")
@@ -55,15 +56,19 @@ class ProviderConfig:
         return self.timeout_seconds
 
 
-_PROVIDER_DEFAULTS: tuple[tuple[str, str, str, str, int], ...] = (
-    ("openai", "OPENAI_API_KEY", "https://api.openai.com/v1", "gpt-4o-mini", 10),
-    ("deepseek", "DEEPSEEK_API_KEY", "https://api.deepseek.com/v1", "deepseek-chat", 20),
+# (name, key_var, default_url, default_model, priority, requires_api_key)
+# ``default_url == ""`` 表示該 provider 須以明確的 *_BASE_URL 啟用（否則跳過），
+# 避免 from_env 假設一個可能不存在的本地服務。
+_PROVIDER_DEFAULTS: tuple[tuple[str, str, str, str, int, bool], ...] = (
+    ("openai", "OPENAI_API_KEY", "https://api.openai.com/v1", "gpt-4o-mini", 10, True),
+    ("deepseek", "DEEPSEEK_API_KEY", "https://api.deepseek.com/v1", "deepseek-chat", 20, True),
     (
         "gemini",
         "GEMINI_API_KEY",
         "https://generativelanguage.googleapis.com/v1beta/openai",
         "gemini-2.5-flash",
         30,
+        True,
     ),
     (
         "openrouter",
@@ -71,6 +76,23 @@ _PROVIDER_DEFAULTS: tuple[tuple[str, str, str, str, int], ...] = (
         "https://openrouter.ai/api/v1",
         "openai/gpt-4o-mini",
         40,
+        True,
+    ),
+    (
+        "openai_compat",
+        "OPENAI_COMPAT_API_KEY",
+        "",
+        "gpt-4o-mini",
+        50,
+        True,
+    ),
+    (
+        "ollama",
+        "",
+        "",
+        "llama3.2",
+        60,
+        False,
     ),
 )
 
@@ -81,6 +103,8 @@ def _adapter_for(config: ProviderConfig) -> BaseProviderAdapter:
     from .adapters import (
         DeepSeekProviderAdapter,
         GeminiProviderAdapter,
+        GenericOpenAICompatibleAdapter,
+        OllamaProviderAdapter,
         OpenAIProviderAdapter,
         OpenRouterProviderAdapter,
     )
@@ -90,6 +114,8 @@ def _adapter_for(config: ProviderConfig) -> BaseProviderAdapter:
         "deepseek": DeepSeekProviderAdapter,
         "gemini": GeminiProviderAdapter,
         "openrouter": OpenRouterProviderAdapter,
+        "openai_compat": GenericOpenAICompatibleAdapter,
+        "ollama": OllamaProviderAdapter,
     }
     adapter_class = adapters.get(config.name)
     if adapter_class is None:
@@ -140,11 +166,14 @@ class ProviderRegistry:
 
         source = os.environ if env is None else env
         configs: list[ProviderConfig] = []
-        for name, key_var, default_url, default_model, priority in _PROVIDER_DEFAULTS:
-            api_key = source.get(key_var, "").strip()
-            if not api_key:
-                continue
+        for name, key_var, default_url, default_model, priority, requires_key in _PROVIDER_DEFAULTS:
             base_url = source.get(f"{name.upper()}_BASE_URL", default_url).strip()
+            if not base_url:
+                # 須明確設定 base_url 的 provider（openai_compat / ollama）未啟用。
+                continue
+            api_key = source.get(key_var, "").strip() if key_var else ""
+            if requires_key and not api_key:
+                continue
             model = source.get(f"{name.upper()}_MODEL", default_model).strip()
             timeout_value = source.get(f"{name.upper()}_TIMEOUT_SECONDS", "60").strip()
             try:
@@ -161,6 +190,7 @@ class ProviderRegistry:
                     default_model=model,
                     priority=priority,
                     timeout_seconds=timeout_seconds,
+                    requires_api_key=requires_key,
                 )
             )
         return cls(configs)

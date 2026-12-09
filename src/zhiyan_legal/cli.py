@@ -26,8 +26,8 @@ from .loader import compose, count_tokens
 from .application import ZhiyanApplicationEngine
 
 
-# v4.0 子命令（dispatch 到 workspace_cli）；其餘走 legacy query 路徑。
-_SUBCOMMANDS = frozenset({"init", "workspace"})
+# v4.0 子命令（dispatch 到對應 cli 模組）；其餘走 legacy query 路徑。
+_SUBCOMMANDS = frozenset({"init", "workspace", "auth"})
 
 
 def setup_logging(level: str = "WARNING") -> None:
@@ -90,9 +90,13 @@ def _run_verify(args) -> None:
 
 
 def main():
-    # ── v4.0 子命令 dispatch（zhiyan init / zhiyan workspace）──
+    # ── v4.0 子命令 dispatch（zhiyan init / workspace / auth）──
     argv = sys.argv[1:]
     if argv and argv[0] in _SUBCOMMANDS:
+        if argv[0] == "auth":
+            from .auth_cli import dispatch as auth_dispatch
+
+            raise SystemExit(auth_dispatch(argv[1:]))
         from .workspace_cli import dispatch
 
         raise SystemExit(dispatch(argv))
