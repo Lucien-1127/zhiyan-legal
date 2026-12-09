@@ -79,6 +79,7 @@ rag = [
 ]
 
 [project.scripts]
+zhiyan = "zhiyan_legal.cli:main"
 zhiyan-legal = "zhiyan_legal.cli:main"
 zhiyan-judgment-rag = "zhiyan_legal.judgment_rag_cli:main"
 

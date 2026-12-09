@@ -26,6 +26,10 @@ from .loader import compose, count_tokens
 from .application import ZhiyanApplicationEngine
 
 
+# v4.0 子命令（dispatch 到 workspace_cli）；其餘走 legacy query 路徑。
+_SUBCOMMANDS = frozenset({"init", "workspace"})
+
+
 def setup_logging(level: str = "WARNING") -> None:
     """Configure the zhiyan_legal logger (default: WARNING to suppress noise)."""
     logging.basicConfig(
@@ -86,6 +90,13 @@ def _run_verify(args) -> None:
 
 
 def main():
+    # ── v4.0 子命令 dispatch（zhiyan init / zhiyan workspace）──
+    argv = sys.argv[1:]
+    if argv and argv[0] in _SUBCOMMANDS:
+        from .workspace_cli import dispatch
+
+        raise SystemExit(dispatch(argv))
+
     parser = argparse.ArgumentParser(
         description="智研AI法律工作站 — Zhiyan AI Legal System",
         formatter_class=argparse.RawDescriptionHelpFormatter,
