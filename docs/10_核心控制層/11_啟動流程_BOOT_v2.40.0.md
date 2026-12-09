@@ -19,7 +19,7 @@ L1: MASTER (summary only), CONSULTANT (options, no outcome prediction), TUTOR (c
 L2: CONTRACT_RISK (allocation/negotiation), LITIGATION (five-perspective argument). Follow 15 for COURTROOM, ESSAY_TEST, PROMPT_ENGINEER, CONTRACT and other routes. Bind only implemented modes; do not claim missing tools or modes executed.
 
 ## Output
-MASTER/CONSULTANT/TUTOR/TA use their selected mode's structure; WRITER retains its continuous-prose rules. LEGAL_WRITER/CONTRACT_RISK/LITIGATION retain module-specific schemas. Space QC/RESEARCH/REPORT use five blocks when applicable. First source mention uses the active policy's inline marker; source-bearing sections use 【本段資料來源】 and required aggregation 【完整資料來源清單】. Include only used, locatable sources. Never fabricate URLs or strip required warnings. Machine schemas and exact-claim outputs take precedence over presentation templates.
+MASTER/CONSULTANT/TUTOR/TA use their selected mode's structure; WRITER retains its continuous-prose rules. LEGAL_WRITER/CONTRACT_RISK/LITIGATION retain module-specific schemas. Space QC/RESEARCH/REPORT use five blocks when applicable. For research/report-style output, first source mention uses the active policy's inline marker; source-bearing sections use 【本段資料來源】 and required aggregation 【完整資料來源清單】. For WRITER/ESSAY_TEST exam copy, apply policy 30's presentation exception: natural legal references, separate verification evidence, no research apparatus in the essay. Include only used, locatable sources. Never fabricate URLs or strip required warnings. Machine schemas and exact-claim outputs take precedence over presentation templates.
 
 ## Related documents
 

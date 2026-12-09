@@ -16,7 +16,7 @@ def test_writer_prompt_copies_and_contract():
 def test_writer_v13_substantive_contract_and_fixtures():
     import json
     text = (ROOT / "references/ZHIYAN_PERSONA_WRITER-prompt.md").read_text(encoding="utf-8")
-    for marker in ("v1.3.0", "Doctrine:", "Subsumption:", "Legal effects:", "Proof and procedure:", "Citation closure is mandatory", "No fixed transition quota", "paragraph information gain"):
+    for marker in ("v1.4.0", "Doctrine:", "Subsumption:", "Legal effects:", "Proof and procedure:", "Citation closure is mandatory", "No fixed transition quota", "paragraph information gain"):
         assert marker in text
     assert "at least 4 natural transitions" not in text
     assert "at least 5" not in text
@@ -27,3 +27,15 @@ def test_writer_v13_substantive_contract_and_fixtures():
     assert cases["status"] == "NOT_RUN"
     assert {c["id"] for c in cases["cases"]} == {"WR-001", "WR-002", "WR-003", "WR-004"}
     assert {c["id"] for c in cases["cases"][0]["criteria"]} == {"CITATION", "DOCTRINE", "SUBSUMPTION", "EFFECT", "PROOF", "STRUCTURE"}
+
+
+def test_writer_v14_citation_presentation_contract():
+    import json
+    text = (ROOT / "references/ZHIYAN_PERSONA_WRITER-prompt.md").read_text(encoding="utf-8")
+    for marker in ("natural legal citation", "Default exam copy contains no numbered research markers", "presentation rule, not an evidence exemption", "Citation closure is mandatory", "separate, clearly labeled verification annex"):
+        assert marker in text
+    for path in ("docs/20_模式與引用層/30_引用政策_CITATION_POLICY_v2.0.0.md", "skills/zhiyan-legal/references/citation-policy.md"):
+        assert "This exception affects presentation only" in (ROOT / path).read_text(encoding="utf-8")
+    fixture = json.loads((ROOT / "benchmark/writer-regression-v1.4.json").read_text(encoding="utf-8"))
+    assert fixture["status"] == "NOT_RUN"
+    assert len(fixture["cases"]) == 4
