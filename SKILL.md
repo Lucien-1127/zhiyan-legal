@@ -39,11 +39,13 @@ GitHub: https://github.com/Lucien-1127/zhiyan-legal
 
 信心指標必須對應「查證工具回傳的 Evidence」，不是「描述查證流程」。zhiyan-legal 程式提供以下實際查證能力：
 
-| 能力 | 實際工具 | 成功訊號 |
-|------|---------|---------|
-| 查法條現行條文 | `RegulationApiAdapter`（`src/zhiyan_legal/tools/regulation.py`） | 回傳 `Evidence`（法條原文＋版本號） |
-| 查判決原文 | `JudicialApiAdapter`（`src/zhiyan_legal/tools/judicial.py`） | 回傳 `Evidence`（判決字號＋原文） |
-| 查法規異動 | `regulation_tracker` | 回傳版本比對結果 |
+| 能力 | 實際工具（CLI 命令） | 成功訊號 |
+|------|---------------------|---------|
+| 查法條現行條文 | `zhiyan-legal "<問題>" --dry-run`（內建 RegulationApiAdapter） | 回傳 `Evidence`（法條原文＋版本號） |
+| 查判決原文 | `zhiyan-judgment-rag search "<關鍵字>"` | 回傳判決字號＋原文 |
+| 查法規異動 | `zhiyan-judgment-rag status` | 回傳版本比對結果 |
+
+**呼叫方式**：查證一律透過上述 CLI 命令（shell 執行），不得用「描述查證流程」取代實際呼叫。CLI 不存在或回傳錯誤 → 標【無查證能力／待查】。
 
 **鐵律（不可違反）**：
 
