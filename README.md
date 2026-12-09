@@ -184,7 +184,7 @@ results/             已提交的研究產物
   author  = {Lucien Hsieh},
   title   = {Zhiyan AI Legal System},
   year    = {2026},
-  version = {3.7.2},
+  version = {3.8.0},
   url     = {https://github.com/Lucien-1127/zhiyan-legal}
 }
 ```
