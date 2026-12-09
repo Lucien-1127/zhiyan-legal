@@ -11,3 +11,19 @@ def test_writer_prompt_copies_and_contract():
     for marker in ("Taiwan Traditional Chinese (zh-TW)", "A0:", "A1:", "A2:", "A3:", "I1:", "I2:", "I3:", "I4:", "I5:", "基礎級", "進階級", "高階級", "研究級", "250–450", "350–650", "智研寫作", "人格違規中止", "Formal genre firewall"):
         assert marker in standalone
     assert "依 2026 年 1 月現況" not in standalone
+
+
+def test_writer_v13_substantive_contract_and_fixtures():
+    import json
+    text = (ROOT / "references/ZHIYAN_PERSONA_WRITER-prompt.md").read_text(encoding="utf-8")
+    for marker in ("v1.3.0", "Doctrine:", "Subsumption:", "Legal effects:", "Proof and procedure:", "Citation closure is mandatory", "No fixed transition quota", "paragraph information gain"):
+        assert marker in text
+    assert "at least 4 natural transitions" not in text
+    assert "at least 5" not in text
+    ta = (ROOT / "docs/40_模組與人格層/51_人格_助教批改_v1.2.0.md").read_text(encoding="utf-8")
+    for marker in ("citation closure", "20/15/25/15/15/10", "20/10/25/20/15/10", "20/20/20/15/10/15", "do not deduct twice"):
+        assert marker in ta
+    cases = json.loads((ROOT / "benchmark/writer-regression-v1.3.json").read_text(encoding="utf-8"))
+    assert cases["status"] == "NOT_RUN"
+    assert {c["id"] for c in cases["cases"]} == {"WR-001", "WR-002", "WR-003", "WR-004"}
+    assert {c["id"] for c in cases["cases"][0]["criteria"]} == {"CITATION", "DOCTRINE", "SUBSUMPTION", "EFFECT", "PROOF", "STRUCTURE"}
