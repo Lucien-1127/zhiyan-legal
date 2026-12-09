@@ -184,4 +184,31 @@ PYTHONPATH=src python3 -m pytest tests/test_memory.py -q
 
 ---
 
+## T5 權限＋成本控制（`2371771`）
+
+### 測試命令
+
+```bash
+PYTHONPATH=src python3 -m pytest tests/test_permissions.py -q
+```
+
+### 結果：16 passed
+
+| 驗收標準 | 對應測試 | 結果 |
+|---|---|---|
+| 1. 超費用/步數/時間預算停止 | `test_budget_stops_on_cost/steps/time` | PASS |
+| 2. 未授權外部寫入/交易阻擋 | `test_high_risk_tool_requires_permission`、`test_transaction_requires_permission`、`test_agent_loop_blocks_unauthorized_tool` | PASS |
+| 3. 機敏資料遮蔽 | `test_redact_api_key/email/phone/id_card` | PASS |
+
+### 整合驗證（AgentLoop 執行時生效）
+
+- 未授權高風險工具 → `ToolCallStatus.BLOCKED` + `PermissionDecision.DENIED`
+- 超預算 → `BLOCKED` + 具體超額原因（成本/步數/時間）
+
+### 全庫回歸
+
+**523 passed, 3 failed, 10 skipped**（3 失敗為既有 Android 環境問題，無新增回歸）。
+
+---
+
 ## 後續任務測試結果（待補）
