@@ -10,5 +10,12 @@ class DebateEngine:
         self.models = models
 
     def orchestrate_debate(self, claim):
-        """跨模型辨論邏輯—待實作。"""
-        pass
+        """跨模型辯論邏輯—尚未實作。
+
+        此為 legacy 佔位，實際多模型合議請改用
+        ``src/zhiyan_legal/committee`` 的 ``CommitteeEngine`` 與
+        ``ConsensusEvaluator``（已實作，且保守：模型投票永不成證據）。
+        """
+        raise NotImplementedError(
+            "orchestrate_debate 尚未實作；請改用 CommitteeEngine/ConsensusEvaluator"
+        )

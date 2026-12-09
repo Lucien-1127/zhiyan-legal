@@ -35,7 +35,7 @@ class _OpenAICompatibleAdapter(BaseProviderAdapter):
             f"Evidence IDs: {', '.join(request.evidence_ids) or '(none)'}"
         )
         return {
-            "model": self.config.default_model,
+            "model": request.model or self.config.default_model,
             "messages": [
                 {"role": "system", "content": role_context},
                 {"role": "user", "content": request.instructions},

@@ -160,7 +160,7 @@ Examples:
             result_data["response"] = f"[DRY-RUN] 不呼叫 provider：{query}"
         else:
             context, meta, content = asyncio.run(
-                ZhiyanApplicationEngine().query_async(query, task=task)
+                ZhiyanApplicationEngine().query_async(query, task=task, model=args.model)
             )
             result_data.update({
                 "response": content,
@@ -185,7 +185,7 @@ Examples:
         result = f"[DRY-RUN] 不呼叫 provider：{query}"
     else:
         _, meta, result = asyncio.run(
-            ZhiyanApplicationEngine().query_async(query, task=task)
+            ZhiyanApplicationEngine().query_async(query, task=task, model=args.model)
         )
         if meta.decision.value != "DELIVER":
             print(f"\n決策：{meta.decision.value}")

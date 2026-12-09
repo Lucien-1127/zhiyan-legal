@@ -77,6 +77,8 @@ class ZhiyanApplicationEngine:
     async def execute(
         self,
         context: ExecutionContext,
+        *,
+        model: str | None = None,
     ) -> tuple[ExecutionContext, AnswerMeta, str]:
         """Run one canonical execution and return context, metadata, content.
 
@@ -142,7 +144,7 @@ class ZhiyanApplicationEngine:
                     ),
                 )
 
-        request = self._provider_request(working_context)
+        request = self._provider_request(working_context, model=model)
         try:
             response = await self.registry.complete(request)
         except ProviderError as exc:
@@ -235,6 +237,7 @@ class ZhiyanApplicationEngine:
         conversation_history: Iterable[Mapping[str, Any]] | None = None,
         task: TaskMode | str = TaskMode.QC,
         context: ExecutionContext | None = None,
+        model: str | None = None,
     ) -> tuple[ExecutionContext, AnswerMeta, str]:
         """Convenience entry point that still uses the canonical gate path."""
 
@@ -262,9 +265,15 @@ class ZhiyanApplicationEngine:
                     )
                 }
             )
-        return await self.execute(context)
+        return await self.execute(context, model=model)
 
-    def _provider_request(self, context: ExecutionContext, *, drafting: bool = True) -> ProviderRequest:
+    def _provider_request(
+        self,
+        context: ExecutionContext,
+        *,
+        drafting: bool = True,
+        model: str | None = None,
+    ) -> ProviderRequest:
         facts = "；".join(context.known_facts) or "（未提供額外事實）"
         evidence_ids = [str(item.source_id) for item in context.evidence]
         approved = json.dumps([
@@ -285,6 +294,7 @@ class ZhiyanApplicationEngine:
             instructions=instructions,
             evidence_ids=evidence_ids,
             output_schema="legal_answer",
+            model=model,
         )
 
     def _should_run_committee(self, context: ExecutionContext) -> bool:
