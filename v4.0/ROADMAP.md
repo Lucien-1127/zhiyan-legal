@@ -18,10 +18,11 @@
 | 修復 6 個 BUG | PASS | `13f59db` |
 | SKILL.md sync 到 main@6bd9cb2 | PASS | `ac23f29` |
 | 端到端法律查證鏈 | PASS | `ae9aed9` |
+| T1 工作區系統＋CLI 子命令框架 | PASS | `f9af8b3` |
 
 ---
 
-## 任務 T1：工作區系統 ＋ CLI 子命令框架
+## 任務 T1：工作區系統 ＋ CLI 子命令框架　✅ PASS（`f9af8b3`）
 
 **目標**：陌生使用者可 `zhiyan init` 建立個人工作區，重複執行冪等，多工作區隔離。
 
