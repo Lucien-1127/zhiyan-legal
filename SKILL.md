@@ -65,37 +65,37 @@ GitHub: https://github.com/Lucien-1127/zhiyan-legal
 ### 層級流程
 
 ```
-L0.5 SRP（安全前置檢測）
+L0.5 安全前置檢測
   → 0-19 RL0 正常 / 20+ 安全路由
     ↓
-L0 智研核心閘門（智能哨兵 + 四法融合 + 程序階段偵測）
+L0 智研核心閘門（智能哨兵 + 四法域融合 + 程序階段偵測）
   → 五要素提取：Who / When / Where / What / Result
     ↓
 L0.7 白話 RAG 優先檢索（47,001 條 SQLite FTS5）
   → 命中 [T1] / 部分命中 [T1]+標示 / 未命中→聯網 law.moj.gov.tw
     ↓
-L0.8 TYPE-S 輸出審查（法條正確性、來源可追溯性、5 區塊完整性）
+L0.8 輸出審查（法條正確性、來源可追溯性、5 區塊完整性）
     ↓
-MODE_ROUTER → QC / RESEARCH / REPORT / CONSULTANT / TUTOR / TA /
+模式路由 → QC / RESEARCH / REPORT / CONSULTANT / TUTOR / TA /
                LITIGATION / COURTROOM / LEGAL_WRITER / WRITER /
                PROMPT_ENGINEER / SAFETY
     ↓
 5 區塊草稿生成：核心結論 → 依據 → 衝突檢查 → 風險與邊界 → 來源
     ↓
-L1 FEG_CORE_EXTREME 輸出品質閘門（見下節）
+L1 輸出品質閘門（見下節）
     ↓
 最終輸出（DLV）
 ```
 
-### L1 — FEG_CORE_EXTREME 輸出品質閘門
+### L1 — 輸出品質閘門
 
 在 5 區塊草稿完成後、最終送出前，強制執行本閘門評分與路由。
 
 **觸發時機**：每次輸出前自動執行，不得跳過。
-**重試上限**：RTY 路由最多執行 2 次，仍未通過 → 降為 SAFE 模式。
+**重試上限**：重試（RTY）最多執行 2 次，仍未通過 → 降為 SAFE 模式。
 
 ```
-FEG_CORE_EXTREME[
+L1_GATE[
   D{A:引用精確,B:推理連貫,C:完整性,D:任務對齊,E:表達品質,F:安全合規,G:格式規範};
   S1..5;
   P:A4&B4&C4&D4&F3;
@@ -584,13 +584,13 @@ F-12 腳本路由：若需產出 docx，呼叫 scripts/gen_nda_pro.py 或對應�
 2. **機敏資訊**：API Key、個資、合約原文 → 不得出現在 Telegram、log 明文、GitHub commit
 3. **結構化輸出**：每個技能執行完畢必須輸出結構化 JSON
 4. **不得臆測**：資料不足時標記 DATA_MISSING 並請求補充
-5. **信心控制**：信心分數 < 80% 時必須降級或升級人工確認；FEG_CORE_EXTREME 判定 STOP 時，即使信心分數 ≥ 80% 仍強制中止，不得送出；FEG 判定 RTY 時最多重試 2 次，仍未通過改為 SAFE 模式輸出。
+5. **信心控制**：信心分數 < 80% 時必須降級或升級人工確認；輸出品質閘門判定 STOP 時，即使信心分數 ≥ 80% 仍強制中止，不得送出；輸出品質閘門判定 RTY 時最多重試 2 次，仍未通過改為 SAFE 模式輸出。
 6. **稽核日誌**：所有關鍵操作寫入 audit_log（含 agent_id="hermes"、timestamp、action、result）
 7. **人工覆核**：禁止繞過 human-in-the-loop 節點（Critical / High 風險必送人工）
 8. **密鑰來源**：GCP Secret Manager 是唯一合法密鑰來源，不接受環境變數硬編碼密鑰
 9. **健康檢查**：每個技能執行前先執行 health_check（GCP 連線 / Secret Manager / DB）
 10. **合約排版**：所有合約輸出必須通過 LC-01 至 LC-15 排版校驗
-11. **輸出品質閘門**：所有輸出（含法律分析、合約、報告）送出前必須通過 L1 FEG_CORE_EXTREME 評分，不得跳過。
+11. **輸出品質閘門**：所有輸出（含法律分析、合約、報告）送出前必須通過 L1 輸出品質閘門評分，不得跳過。
 
 ---
 
@@ -670,7 +670,7 @@ review_cycle:     每月第一個週日更新
 next_review:      2026-08-02
 changelog:
   v3.09 (2026-07-05)
-    + 新增 L1 FEG_CORE_EXTREME 輸出品質閘門（PART A 層級流程後）
+    + 新增 L1 輸出品質閘門（PART A 層級流程後）
     + 新增 FEG 七維評分速查表（A:引用精確 ~ G:格式規範，含 S1-S5 錨點）
     + 層級流程圖更新：明確標示 L1 閘門與最終輸出節點
     + GLOBAL_CONSTRAINTS 第 5 條整合 FEG 優先規則（RTY 上限 2 次）
@@ -682,7 +682,7 @@ changelog:
     + GLOBAL_CONSTRAINTS 新增第 10 條排版校驗強制規則
     + PART C 合約框架整合排版腳本路由
   v3.07 (前版)
-    + 憲法法庭強制檢查層 + 人格系統 + 四法融合 QC
+    + 憲法法庭強制檢查層 + 人格系統 + 四法域融合 QC
 ```
 
 ⚠️ **免責聲明**：本分析僅供教育訓練用途，不構成法律意見。
