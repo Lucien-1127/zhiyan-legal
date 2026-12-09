@@ -41,9 +41,11 @@ GitHub: https://github.com/Lucien-1127/zhiyan-legal
 
 | 能力 | 實際工具（CLI 命令） | 成功訊號 |
 |------|---------------------|---------|
-| 查法條現行條文 | `zhiyan-legal "<問題>" --dry-run`（內建 RegulationApiAdapter） | 回傳 `Evidence`（法條原文＋版本號） |
+| 端到端法律分析（內建查證閘門） | `zhiyan-legal "<問題>"`（不加 `--dry-run`） | 回傳 `decision`（DELIVER/STOP/REVIEW）＋含 Evidence 的分析 |
 | 查判決原文 | `zhiyan-judgment-rag search "<關鍵字>"` | 回傳判決字號＋原文 |
-| 查法規異動 | `zhiyan-judgment-rag status` | 回傳版本比對結果 |
+| 查法規異動 | `python3 scripts/regulation_check.py --status` | 回傳版本比對結果 |
+
+**注意**：`--dry-run` 只做路由與 prompt 組裝，不回傳查證結果，不可用於查證。查證一律走上述「真執行」命令。
 
 **呼叫方式**：查證一律透過上述 CLI 命令（shell 執行），不得用「描述查證流程」取代實際呼叫。CLI 不存在或回傳錯誤 → 標【無查證能力／待查】。
 
