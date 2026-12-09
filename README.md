@@ -20,15 +20,51 @@
 > [!IMPORTANT]
 > 智研協助整理法律資訊，不是律師服務，也不保證模型輸出正確。涉及訴訟期間、重大財產、刑事責任或人身安全時，請核對最新法源並諮詢合格專業人士。
 
-## 🚀 快速安裝測試（v4.0）
+## 🚀 快速安裝（v4.0）
 
 ```bash
-pip install "git+https://github.com/Lucien-1127/zhiyan-legal.git@feat/v4.0-agent"
-zhiyan --help
-zhiyan-legal --verify-law "刑法" --pcode C0000001 --article 310
+# 安裝（需 setuptools）
+pip install setuptools wheel
+pip install "git+https://github.com/Lucien-1127/zhiyan-legal.git@feat/v4.0-agent" --no-deps
+
+# 或從本地 clone 開發模式
+git clone https://github.com/Lucien-1127/zhiyan-legal.git
+cd zhiyan-legal && git checkout feat/v4.0-agent
+pip install -e . --no-deps --no-build-isolation
 ```
 
-> 詳細安裝步驟與功能範圍：見 [INSTALL.md](INSTALL.md)
+> 依賴（httpx / openai / pydantic 等）若已安裝，用 `--no-deps` 避免重裝；`jiter`（openai 依賴）需 Rust 工具鏈，通常不需重裝。
+
+## 🧭 CLI 命令（v4.0）
+
+```bash
+zhiyan init --dir ~/zhiyan-workspace     # 建工作區（冪等）
+zhiyan workspace list                     # 管理工作區
+zhiyan auth set openai                    # 設定 API key（遮罩顯示）
+zhiyan agent                              # 互動式對話
+zhiyan-legal --verify-law "刑法" --pcode C0000001 --article 310   # 法規查證
+```
+
+### 互動式 Agent（像 Hermes：問 → 查證 → 回報）
+
+```text
+$ zhiyan agent
+智研> 查證 C0000001 第310條
+  ✅ 信心：高
+    來源：https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0000001&flno=310
+    條文：意圖散布於眾，而指摘或傳述足以毀損他人名譽之事者…
+智研> /summary      # 目前任務摘要
+智研> /list         # 列出所有任務
+智研> /quit
+```
+
+## 📋 功能範圍（誠實說明）
+
+- ✅ 法規查證（`--verify-law`）：用 repo 內建 `data/articles/*.json` 快照（22 個），開箱可用
+- ✅ 工作區、BYOK 憑證、Agent Loop（多步驟＋重規劃）、記憶、權限／預算
+- ⚠️ 判決查證：P0 未做（只做法規查證）
+- ⚠️ 真 LLM 規劃需自設 provider（Ollama 或雲端 API key），否則自然語言理解受限
+- ⚠️ 互動式 CLI 離線時支援「查證 <pcode> 第N條」的明確格式
 
 ## 為什麼做智研
 
