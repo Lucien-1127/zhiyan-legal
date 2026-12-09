@@ -43,7 +43,7 @@ def test_writer_v14_citation_presentation_contract():
 
 def test_writer_v15_clean_output_contract():
     text = (ROOT / "references/ZHIYAN_PERSONA_WRITER-prompt.md").read_text(encoding="utf-8")
-    for marker in ("Default final exam deliverable", "No watermarks", "Do not print a level-confirmation line", "as many logical paragraphs as needed", "Never describe writer self-checks as independent acceptance", "distinct claims or remedies", "actual article/paragraph/item/subitem locator"):
+    for marker in ("Default final exam deliverable", "No watermarks", "Do not print a level-confirmation line", "as many logical paragraphs as needed", "Never describe writer self-checks as independent acceptance", "distinct claims or remedies", "exact article/paragraph/item/subitem locator"):
         assert marker in text
     assert "真理法律系" not in text
     assert "智研寫作" not in text
