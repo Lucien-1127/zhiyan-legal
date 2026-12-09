@@ -19,6 +19,7 @@
 | SKILL.md sync 到 main@6bd9cb2 | PASS | `ac23f29` |
 | 端到端法律查證鏈 | PASS | `ae9aed9` |
 | T1 工作區系統＋CLI 子命令框架 | PASS | `f9af8b3` |
+| T2 BYOK 安全＋Provider 泛化 | PASS | `dc803ba` |
 
 ---
 
@@ -42,7 +43,7 @@
 
 ---
 
-## 任務 T2：BYOK 安全 ＋ Provider 泛化
+## 任務 T2：BYOK 安全 ＋ Provider 泛化　✅ PASS（`dc803ba`）
 
 **目標**：支援 Ollama、任意 OpenAI-compatible endpoint、本地模型；API key 安全輸入不入 git。
 

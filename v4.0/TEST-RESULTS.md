@@ -53,4 +53,56 @@ PYTHONPATH=src python3 -m pytest tests/ -q \
 
 ---
 
+## T2 BYOK 安全＋Provider 泛化（`dc803ba`）
+
+### 測試命令
+
+```bash
+PYTHONPATH=src python3 -m pytest tests/providers/test_provider_generic.py tests/test_credentials.py -q
+```
+
+### 結果：21 passed
+
+| 驗收標準 | 對應測試 | 結果 |
+|---|---|---|
+| 1. OPENAI_COMPAT_* → registry 出現 provider | `test_from_env_discovers_openai_compat`、`test_from_env_skips_openai_compat_without_base_url` | PASS |
+| 2. Ollama 連本地模型 | `test_from_env_discovers_ollama_without_key`、`test_ollama_adapter_uses_native_chat_endpoint` + **實機端到端**（見下） | PASS |
+| 3. API key 不出現 repr/log | `test_provider_config_repr_hides_api_key`、`test_mask_secret_*` | PASS |
+| 4. fallback 鏈照常運作 | `test_generic_adapter_uses_its_own_endpoint` + 既有 `test_registry_falls_back_on_transient_*`（4 例全過） | PASS |
+
+### Ollama 實機端到端（非模擬，真連線）
+
+- `pkg install ollama`（0.40.21，14.5MB，aarch64 原生）
+- `ollama serve`（127.0.0.1:11434，CPU 推理）
+- `ollama pull qwen2.5:0.5b`（397MB）
+- 經 `ProviderRegistry.from_env()` + `OllamaProviderAdapter` 走原生 `/api/chat`：
+
+```
+發現的 provider: ['ollama']
+model: qwen2.5:0.5b, tokens_used: 35
+content: 公然侮辱罪的構成要件之一是：…
+```
+
+**結論**：驗收標準 2 以「真實連線」通過（非 DEFERRED）。老闆確認暫不需 gemma 4 nano。
+
+### CLI 手動 smoke test
+
+```bash
+zhiyan auth set openai --key sk-...   # 輸出遮罩 sk-s*************2345
+zhiyan auth set openai_compat --base-url https://gw.example/v1 --key ...
+zhiyan auth list                       # 遮罩顯示，原始 key 未洩漏
+# credentials.toml 權限 = 0600（-rw-------）
+```
+
+### 全庫回歸
+
+**467 passed, 3 failed, 10 skipped**（3 失敗為既有 `test_judgment_ops_assets.py` Android 環境問題，無新增回歸）。
+
+### 誠實標記
+
+- `ProviderRegistry.from_env()` 維持 **ZHIYAN-F-0010** 契約：只讀標準環境變數，不掃描 home profile。credentials.toml 是「明確呼叫」的 `zhiyan auth` 子命令寫入，非自動掃描。
+- `openai_compat` 與 `ollama` 皆採「需明確設定 `*_BASE_URL` 才啟用」，避免 `from_env` 假設一個可能不存在的本地服務。
+
+---
+
 ## 後續任務測試結果（待補）
