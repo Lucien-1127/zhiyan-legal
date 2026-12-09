@@ -35,6 +35,23 @@ GitHub: https://github.com/Lucien-1127/zhiyan-legal
 - ⚠️ 信心：中（有資料但非一手來源）
 - ❌ 信心：低（無任何可靠來源 → 立即中止，不輸出）
 
+#### 查證工具契約（引用接地的實際執行）
+
+信心指標必須對應「查證工具回傳的 Evidence」，不是「描述查證流程」。zhiyan-legal 程式提供以下實際查證能力：
+
+| 能力 | 實際工具 | 成功訊號 |
+|------|---------|---------|
+| 查法條現行條文 | `RegulationApiAdapter`（`src/zhiyan_legal/tools/regulation.py`） | 回傳 `Evidence`（法條原文＋版本號） |
+| 查判決原文 | `JudicialApiAdapter`（`src/zhiyan_legal/tools/judicial.py`） | 回傳 `Evidence`（判決字號＋原文） |
+| 查法規異動 | `regulation_tracker` | 回傳版本比對結果 |
+
+**鐵律（不可違反）**：
+
+- ✅ 信心高：僅當有上述工具回傳的原文／字號才可標示；沒有工具回傳，不得貼 ✅。
+- ❌ 信心低：無工具、工具不可用（`capability()` 回 unavailable）或回傳空 → 立即標示【無查證能力／待查】，不輸出結論。
+- **目標環境沒有這些工具時**（無法呼叫 zhiyan-legal 程式），一律標示【無查證能力】，禁止寫「已查證」「可追溯」。
+- **禁止以「描述查證流程」取代「實際呼叫工具」**：沒有工具回傳的 Evidence，就是沒查證，不得假裝查證。
+
 #### G1-G6 全域鐵律
 
 | 規則 | 內容 |
