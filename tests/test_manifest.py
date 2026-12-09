@@ -119,9 +119,8 @@ class TestTaskLayers:
         all_files = []
         for layer in layers:
             all_files.extend(layer.files)
-        assert any("訴訟策略" in f for f in all_files), (
-            "LEGAL_WRITER should reference litigation strategy module"
-        )
+        assert any("48_人格_法律書狀師" in f for f in all_files)
+        assert not any("訴訟策略" in f for f in all_files)
 
 
 # ── EXCLUDED_DIRS / EXCLUDED_FILES ─────────────────────────────────
@@ -316,3 +315,23 @@ class TestDocsDir:
                     if not os.path.exists(path):
                         missing.append(f"{task}/{layer.path}/{fname}")
         assert not missing, f"以下 TASK_LAYERS 檔案不存在：\n" + "\n".join(missing)
+
+
+@pytest.mark.parametrize("task, expected", [
+    ("WRITER", "46_人格_申論寫作_WRITER_v1.0.0.md"),
+    ("LEGAL_WRITER", "48_人格_法律書狀師_LEGAL_WRITER_v1.0.0.md"),
+    ("PROMPT_ENGINEER", "47_模式_提示詞工程師_PROMPT_ENGINEER_v1.0.0.md"),
+    ("CONTRACT", "49_模組_合約風險策略_CONTRACT_RISK_v1.0.0.md"),
+])
+def test_specialized_prompt_bindings(task, expected):
+    assert expected in {Path(p).name for p in get_load_order(task)}
+
+
+def test_prompt_router_paths_exist_and_research_is_research():
+    import json
+    root = Path(DOCS_DIR).parent
+    mapping = json.loads((root / "prompts/modes/router.json").read_text(encoding="utf-8"))["task_modes"]
+    assert "21_模式_RESEARCH" in mapping["research"]
+    for value in mapping.values():
+        for path in value if isinstance(value, list) else [value]:
+            assert (root / path).is_file(), path
