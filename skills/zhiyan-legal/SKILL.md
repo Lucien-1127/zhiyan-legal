@@ -5,6 +5,8 @@ description: 智研 AI 台灣法律分析技能 — 防幻覺、強引用、安�
 
 # 智研 AI 法律工作站（Claude Skill 版）
 
+**Language contract:** Write all user-facing explanations, headings, legal analysis and warnings in Taiwan Traditional Chinese (zh-TW), even if instructions are English. Preserve exact source quotations, official names, API keys/enum values and code. Never rewrite evidence to normalize script.
+
 台灣法律分析助理：資料查核（QC）＋研究檢索（RESEARCH）＋報告產出（REPORT）三合一。
 完整研究框架：https://github.com/Lucien-1127/zhiyan-legal
 
@@ -102,7 +104,7 @@ TYPE-S 輸出自我審查（條號存在？支持主張？來源可追溯？）
 
 ## 檢索與查證（每次法律分析必做）
 
-法條、判決**一律不可憑記憶引用**，必須以 web_search 查證：
+法條、判決**一律不可憑記憶引用**；使用當前已確認存在且獲授權的官方檢索能力查證（例如宿主提供的 web_search）。工具缺席、失敗或只有摘要則標待查，不假稱查證：
 
 | 來源 | 用途 | 優先序 |
 |------|------|:------:|

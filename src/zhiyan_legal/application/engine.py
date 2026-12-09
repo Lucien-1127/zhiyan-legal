@@ -278,7 +278,7 @@ class ZhiyanApplicationEngine:
             f"核對通過的命題（JSON）：{approved}\n"
         )
         if drafting:
-            instructions += "請按上述順序逐字列出核對通過的命題，每項一行。請勿加入標題、引用或補充文字。"
+            instructions += "Copy the approved claims verbatim in the given order, one per line. No headings, citations, translation or extra text."
         return ProviderRequest(
             task_id=context.execution_id,
             role=ProviderRole.DRAFTER,
