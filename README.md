@@ -44,8 +44,8 @@
 
 | 能力 | 對使用者的幫助 | 可檢查的位置 |
 | --- | --- | --- |
-| 來源與主張綁定 | 看見答案依據，避免只有結論沒有來源 | `src/zhiyan_legal/verification/` |
-| 資料不足時停下 | 區分可回答、需補資料、需人工確認或不應回答 | `src/zhiyan_legal/pipeline/`、`src/zhiyan_legal/domain/` |
+| 來源與主張綁定 | 看見答案依據；核心命題缺引註即不交付，避免只有結論沒有來源 | `src/zhiyan_legal/verification/` |
+| 資料不足時停下 | 區分可回答、需補資料、需人工確認或不應回答；核心命題缺引註回傳 STOP | `src/zhiyan_legal/pipeline/`、`src/zhiyan_legal/domain/` |
 | 高風險問題先保護 | 涉及傷害或危險時，優先提供安全引導 | `src/zhiyan_legal/router.py` |
 | 多模型審查（選用） | 在高風險研究中保留分歧，不把多數票當成證據 | `src/zhiyan_legal/committee/` |
 | 台灣法律研究工具 | 法規、裁判與時效性檢查介面 | `src/zhiyan_legal/tools/`、`src/zhiyan_legal/verification/temporal.py` |
