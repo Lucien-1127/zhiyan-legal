@@ -6,9 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [Unreleased]
+## [3.8.0] — 2026-12-09
 
 ### 🟢 Features
+- **法律引用交付閘門收斂（citation integrity）**：核心命題必須有通過支撐檢查的引註才能交付，缺引註回傳 STOP；判決研究摘錄經 SQLite 核對原文；API 只輸出可對應 canonical Claim／Evidence 的引註。收斂 PR #13／#14／#17／#18／#19。
 
 - **助教人格 v1.2.0**：啟動前檢查拆分兩層、新增換算公式與範例、合併全域約束、新增不確定退路（⚠️ 需核查不計扣分）、用語修正、重疊規則合併
 
