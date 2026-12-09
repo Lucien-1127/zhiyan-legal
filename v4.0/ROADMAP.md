@@ -23,6 +23,7 @@
 | T3 任務生命週期＋Agent Loop | PASS | `3ce31f1` + `5ef1c12` |
 | T4 記憶＋上下文壓縮 | PASS | `9e2595f` |
 | T5 權限＋成本控制 | PASS | `2371771` |
+| T6 MVP 端到端驗收 | PASS | `scripts/verify_mvp.py` |
 
 ---
 
@@ -130,7 +131,7 @@
 
 ---
 
-## 任務 T6：MVP 端到端驗收（A–T 流程）
+## 任務 T6：MVP 端到端驗收（A–T 流程）　✅ PASS（離線驗收，`scripts/verify_mvp.py`）
 
 **目標**：乾淨環境跑通完整 A–T 流程，任務不遺失關鍵狀態。
 

@@ -211,4 +211,32 @@ PYTHONPATH=src python3 -m pytest tests/test_permissions.py -q
 
 ---
 
+## T6 MVP 端到端驗收（A–T 流程，離線）
+
+### 測試命令
+
+```bash
+PYTHONPATH=src python3 scripts/verify_mvp.py
+```
+
+### 結果：26 步全 PASS（0 FAIL）
+
+A–T 20 步 + 驗收標準 2（5 項狀態不遺失）+ 總結，全 PASS。驗收報告 `v4.0/acceptance.json`。
+
+| 驗收標準 | 結果 |
+|---|---|
+| 1. A–T 每步記錄 PASS/FAIL，不跳過不偽造 | PASS（26 步逐一記錄） |
+| 2. 不遺失目標/驗收條件/證據/進度/安全限制/授權 | PASS（5 項狀態不遺失全保留） |
+| 3. 離線測試不冒充正式環境 | PASS（腳本標記「離線：mock LLM + 本地快照」） |
+
+### 誠實標記（重要）
+
+- **本驗收為「離線驗收」**：LLM 規劃用 mock ``complete``（未真連 LLM）；
+  法規查證用**本地快照**（真實 ``verify_law``，非司法院即時 API）。
+- **未驗證**：真 LLM 規劃（Ollama/雲端模型做自然語言→plan 的正式環境端到端）。
+  此項為「後續可選驗證」，需 Ollama serve + 較大模型（qwen2.5:0.5b 對 JSON 規劃不穩定）。
+- 版本號仍為 `3.8.0`（pyproject），v4.0 功能已完成但版本號未 bump（留待發布時處理）。
+
+---
+
 ## 後續任務測試結果（待補）

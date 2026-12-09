@@ -1,0 +1,137 @@
+[
+  {
+    "step": "A 安裝",
+    "status": "PASS",
+    "detail": "import zhiyan_legal 成功"
+  },
+  {
+    "step": "B 首次啟動",
+    "status": "PASS",
+    "detail": "init 建立 10 個項目"
+  },
+  {
+    "step": "C 選供應商",
+    "status": "PASS",
+    "detail": "離線：選用 mock LLM planner（標記：未真連 LLM）"
+  },
+  {
+    "step": "D 設 API/本地",
+    "status": "PASS",
+    "detail": "離線：法規查證走本地快照（真實 verify_law）"
+  },
+  {
+    "step": "E 建工作區",
+    "status": "PASS",
+    "detail": "冪等 init（config_untouched=True）"
+  },
+  {
+    "step": "F 環境檢查",
+    "status": "PASS",
+    "detail": "verify_law 可用（verified=True）"
+  },
+  {
+    "step": "G 進 Agent",
+    "status": "PASS",
+    "detail": "AgentLoop + LLMPlanner 就緒"
+  },
+  {
+    "step": "H 自然語言任務",
+    "status": "PASS",
+    "detail": "objective =「查證刑法第 310 條現行條文並交付」"
+  },
+  {
+    "step": "I 建目標計畫",
+    "status": "PASS",
+    "detail": "LLM 規劃產生 1 個步驟"
+  },
+  {
+    "step": "J 實際查證",
+    "status": "PASS",
+    "detail": "AgentLoop 完成 1 步"
+  },
+  {
+    "step": "K 結構化 Evidence",
+    "status": "PASS",
+    "detail": "證據定位 1 條"
+  },
+  {
+    "step": "L 過閘門",
+    "status": "PASS",
+    "detail": "decision=DELIVER（GatePipeline 通過）"
+  },
+  {
+    "step": "M 保存",
+    "status": "PASS",
+    "detail": "任務持久化（tasks/e0a18919.json）"
+  },
+  {
+    "step": "N /summary",
+    "status": "PASS",
+    "detail": "摘要含 9 個關鍵欄位"
+  },
+  {
+    "step": "O /compact",
+    "status": "PASS",
+    "detail": "任務快照寫入 L3 記憶"
+  },
+  {
+    "step": "P /new",
+    "status": "PASS",
+    "detail": "新任務 task_id=dc273d01"
+  },
+  {
+    "step": "Q 切換模型",
+    "status": "PASS",
+    "detail": "切換後規劃 1 步（模型 alt）"
+  },
+  {
+    "step": "R 關閉",
+    "status": "PASS",
+    "detail": "無需動作（狀態已持久化）"
+  },
+  {
+    "step": "S 重啟",
+    "status": "PASS",
+    "detail": "載回任務 e0a18919"
+  },
+  {
+    "step": "T 恢復繼續",
+    "status": "PASS",
+    "detail": "重啟後恢復 1 條記憶"
+  },
+  {
+    "step": "狀態不遺失[目標]",
+    "status": "PASS",
+    "detail": "True"
+  },
+  {
+    "step": "狀態不遺失[驗收條件]",
+    "status": "PASS",
+    "detail": "True"
+  },
+  {
+    "step": "狀態不遺失[證據]",
+    "status": "PASS",
+    "detail": "True"
+  },
+  {
+    "step": "狀態不遺失[進度]",
+    "status": "PASS",
+    "detail": "True"
+  },
+  {
+    "step": "狀態不遺失[授權]",
+    "status": "PASS",
+    "detail": "True"
+  },
+  {
+    "step": "驗收標準2",
+    "status": "PASS",
+    "detail": "關鍵狀態全保留"
+  },
+  {
+    "step": "總結",
+    "status": "PASS",
+    "detail": "26 步 PASS / 0 步 FAIL"
+  }
+]
