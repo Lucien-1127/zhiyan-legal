@@ -151,4 +151,33 @@ evidence_refs:
 
 ---
 
+## T4 記憶＋上下文壓縮（`9e2595f`）
+
+### 測試命令
+
+```bash
+PYTHONPATH=src python3 -m pytest tests/test_memory.py -q
+```
+
+### 結果：9 passed
+
+| 驗收標準 | 對應測試 | 結果 |
+|---|---|---|
+| 1. 重啟後恢復案件/任務狀態 | `test_memory_store_recovers_across_instances`、`test_snapshot_task_to_memory` | PASS |
+| 2. 壓縮後目標/證據定位/授權仍在 | `test_compaction_keeps_objective_evidence_permissions`、`test_compaction_keeps_executed_tools_and_next_action` | PASS |
+| 3. 原始證據原文不被摘要覆蓋 | `test_compaction_does_not_embed_evidence_text`、`test_compaction_preserves_evidence_in_source` | PASS |
+
+### 整合 smoke（AgentLoop → 記憶快照 → 重啟恢復）
+
+```
+任務 COMPLETED → snapshot L3 + L2 案件記憶 → 新 MemoryStore 恢復成功
+壓縮摘要 9 個關鍵欄位全保留（objective/permissions/evidence_locators/...）
+```
+
+### 全庫回歸
+
+**497 passed, 3 failed, 10 skipped**（3 失敗為既有 Android 環境問題，無新增回歸）。
+
+---
+
 ## 後續任務測試結果（待補）
