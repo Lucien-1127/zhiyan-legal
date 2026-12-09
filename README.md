@@ -20,6 +20,35 @@
 > [!IMPORTANT]
 > 智研協助整理法律資訊，不是律師服務，也不保證模型輸出正確。涉及訴訟期間、重大財產、刑事責任或人身安全時，請核對最新法源並諮詢合格專業人士。
 
+## 安裝與使用（v4.0）
+
+先裝好再談。
+
+```bash
+pip install setuptools wheel
+pip install "git+https://github.com/Lucien-1127/zhiyan-legal.git@feat/v4.0-agent" --no-deps
+```
+
+依賴已經在了的話，`--no-deps` 省掉重裝的麻煩。裝完 `zhiyan` 是主命令，`zhiyan-legal` 是查證入口。
+
+```bash
+zhiyan init --dir ~/zhiyan-workspace   # 建工作區，重跑不會蓋掉你的東西
+zhiyan auth set openai                  # 設 API key，輸入不顯示
+zhiyan agent                            # 進去對話
+zhiyan-legal --verify-law "刑法" --pcode C0000001 --article 310
+```
+
+`zhiyan agent` 進去之後，像跟人講話一樣——你問一句，它查完回你：
+
+```text
+智研> 查證 C0000001 第310條
+  ✅ 信心：高
+    來源：https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0000001&flno=310
+    條文：意圖散布於眾，而指摘或傳述足以毀損他人名譽之事者…
+```
+
+法規查證開箱就能用（repo 內建 22 條快照）。判決查證還沒做，真 LLM 規劃要先設 provider；離線時它只認「查證 <pcode> 第N條」這種明確寫法，太含糊的自然語言還是得接模型。
+
 ## 為什麼做智研
 
 多數人需要的不是另一個會講法律術語的聊天機器人，而是能幫忙把事情說清楚、指出依據，並誠實標示不確定性的工具。智研要降低的是「看起來很合理，實際上法條、判決或事實卻錯了」的風險。
@@ -207,4 +236,10 @@ The project is in beta and is not a substitute for legal advice. See the [docume
 
 ## License
 
-[MIT](LICENSE) © Lucien
+Zhiyan is released under the [MIT License](LICENSE).
+
+© 2026 Lucien (Lucien-1127) <l62665348@proton.me>
+
+- 原始碼授權：MIT License（詳見 [LICENSE](LICENSE)）。
+- 引用本專案研究時，請參照 [CITATION.cff](CITATION.cff)。
+- 聯絡作者：l62665348@proton.me。
