@@ -27,6 +27,8 @@ from ..domain import (
     ToolCallRecord,
     ToolCallStatus,
 )
+from .budget import BudgetTracker
+from .permissions import SideEffect, authorize
 from .task_repository import TaskRepository
 from .verify_chain import verify_law
 
@@ -46,11 +48,15 @@ class VerificationTarget:
 
 @dataclass(frozen=True)
 class Tool:
-    """工具規格：名稱、描述、非同步可呼叫（keyword args）。"""
+    """工具規格：名稱、描述、非同步可呼叫（keyword args）＋權限/成本。"""
 
     name: str
     description: str
     func: Callable[..., Awaitable[dict[str, Any]]]
+    required_permission: str = "read"
+    side_effect: SideEffect = SideEffect.NONE
+    cost: float = 0.0
+    available: bool = True
 
 
 def default_tools() -> dict[str, Tool]:
@@ -61,6 +67,8 @@ def default_tools() -> dict[str, Tool]:
             name="verify_law",
             description="查證法規條文，回傳結構化 Evidence 與閘門決策",
             func=verify_law,
+            required_permission="read",
+            side_effect=SideEffect.READ,
         ),
     }
 
@@ -100,12 +108,16 @@ class AgentLoop:
         max_steps: int = 20,
         planner=None,
         max_replans: int = 3,
+        granted_permissions: set[str] | None = None,
+        budget: BudgetTracker | None = None,
     ) -> None:
         self.repo = TaskRepository(workspace_path)
         self.tools = tools if tools is not None else default_tools()
         self.max_steps = max_steps
         self.planner = planner          # 可選 LLMPlanner（duck typing，避免循環 import）
         self.max_replans = max_replans
+        self.granted_permissions = granted_permissions or set()
+        self.budget = budget
 
     async def run(self, task: Task) -> Task:
         """執行任務並持續持久化；中斷後可重新載入同 task 再跑。
@@ -198,10 +210,42 @@ class AgentLoop:
                 finished_at=_now(),
             )
 
+        # 預算檢查：耗盡則 BLOCKED，不執行、不計費。
+        if self.budget is not None:
+            reason = self.budget.exhausted_reason(tool.cost)
+            if reason is not None:
+                return ToolCallRecord(
+                    tool_call_id=uuid4().hex,
+                    task_id=task.task_id,
+                    execution_id=execution_id,
+                    tool_name=tool.name,
+                    input_summary=subtask.description,
+                    status=ToolCallStatus.BLOCKED,
+                    permission_decision=PermissionDecision.GRANTED,
+                    error=reason,
+                    finished_at=_now(),
+                )
+
+        # 權限檢查：高風險未授權則 BLOCKED（稽核紀錄 permission_decision=DENIED）。
+        if authorize(tool, self.granted_permissions) is PermissionDecision.DENIED:
+            return ToolCallRecord(
+                tool_call_id=uuid4().hex,
+                task_id=task.task_id,
+                execution_id=execution_id,
+                tool_name=tool.name,
+                input_summary=subtask.description,
+                status=ToolCallStatus.BLOCKED,
+                permission_decision=PermissionDecision.DENIED,
+                error=f"未授權工具：{tool.name}（需要 {tool.required_permission}）",
+                finished_at=_now(),
+            )
+
         started_at = _now()
         try:
             result = await tool.func(**subtask.tool_args)
         except Exception as exc:  # 工具異常不應中斷整個 loop
+            if self.budget is not None:
+                self.budget.spend(tool.cost)
             return ToolCallRecord(
                 tool_call_id=uuid4().hex,
                 task_id=task.task_id,
@@ -214,6 +258,9 @@ class AgentLoop:
                 started_at=started_at,
                 finished_at=_now(),
             )
+
+        if self.budget is not None:
+            self.budget.spend(tool.cost)
 
         verified = bool(result.get("verified"))
         evidence_refs = [
