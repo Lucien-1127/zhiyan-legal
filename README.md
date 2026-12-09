@@ -20,6 +20,16 @@
 > [!IMPORTANT]
 > 智研協助整理法律資訊，不是律師服務，也不保證模型輸出正確。涉及訴訟期間、重大財產、刑事責任或人身安全時，請核對最新法源並諮詢合格專業人士。
 
+## 🚀 快速安裝測試（v4.0）
+
+```bash
+pip install "git+https://github.com/Lucien-1127/zhiyan-legal.git@feat/v4.0-agent"
+zhiyan --help
+zhiyan-legal --verify-law "刑法" --pcode C0000001 --article 310
+```
+
+> 詳細安裝步驟與功能範圍：見 [INSTALL.md](INSTALL.md)
+
 ## 為什麼做智研
 
 多數人需要的不是另一個會講法律術語的聊天機器人，而是能幫忙把事情說清楚、指出依據，並誠實標示不確定性的工具。智研要降低的是「看起來很合理，實際上法條、判決或事實卻錯了」的風險。
