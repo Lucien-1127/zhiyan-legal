@@ -1,6 +1,6 @@
 ---
 name: zhiyan-legal
-description: 智研AI法律工作站 v3.09 — Hermes Skill Manifest v2.0 整合 + FEG_CORE_EXTREME 輸出品質閘門 + 合約排版規範 v1.0 + 憲法法庭強制檢查層 + 人格系統 + 四法融合 QC + RAG 檢索。
+description: 台灣法律問題分析與研究：先查法條、判決與來源，綁定主張與證據；資料不足就標示不硬猜，高風險問題先走安全流程。Use when 使用者問台灣法律問題、需要法條依據或判決研究時。
 user-invocable: true
 ---
 
