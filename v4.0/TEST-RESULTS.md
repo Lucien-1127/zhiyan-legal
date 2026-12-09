@@ -105,4 +105,50 @@ zhiyan auth list                       # 遮罩顯示，原始 key 未洩漏
 
 ---
 
+## T3 任務生命週期＋Agent Loop（`3ce31f1`）　⚠️ PARTIAL
+
+### 測試命令
+
+```bash
+PYTHONPATH=src python3 -m pytest tests/test_task.py tests/test_agent_loop.py -q
+```
+
+### 結果：21 passed
+
+| 驗收標準 | 對應測試 | 結果 |
+|---|---|---|
+| 1. 自然語言→多步驟→查證→交付 | `test_loop_multi_step_with_mock_tools`、`test_loop_real_verification_integration` | **PARTIAL**（多步驟/查證/交付 ✅，自然語言→plan 用結構化目標代替） |
+| 2. COMPLETED 需完成證據 | `test_completed_requires_evidence`、`test_loop_fails_when_no_evidence` | PASS |
+| 3. 中斷可 resume | `test_resume_continues_from_pending_subtask`、`test_repository_resume_across_instances` | PASS |
+| 4. 超步數停止 | `test_exceeded_step_limit`、`test_stop_on_step_limit` | **PARTIAL**（max_steps ✅，重試/時間/費用 ❌） |
+
+### 端到端 smoke（真實多步驟查證）
+
+```
+查證刑法 310 + 309 → status: COMPLETED, step_count: 2
+evidence_refs:
+  - https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0000001&flno=310
+  - https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0000001&flno=309
+```
+
+### 全庫回歸
+
+**488 passed, 3 failed, 10 skipped**（3 失敗為既有 Android 環境問題，無新增回歸）。
+
+### 誠實標記（T3 為 PARTIAL，非 PASS）
+
+**已完成**：
+- Task 持久化模型（全部欄位）＋ 狀態機（含終態無出邊、非法轉換 raise）
+- AgentLoop 骨架：規劃→工具選擇→執行→檢查→閘門→交付
+- 每次工具呼叫的不可變 ToolCallRecord（tool_id/task_id/execution_id/摘要/狀態/權限判定/時間/證據定位/錯誤）
+- 無進展停止（max_steps）＋ 中斷 resume（工作區 tasks/ 持久化）
+- 規則式規劃器（結構化 VerificationTarget → plan）
+
+**未完成（需 LLM/provider，留待後續）**：
+- LLM 驅動「意圖理解」：自然語言 → 結構化目標/plan
+- 「重規劃」：根據執行結果調整 plan
+- 重試／時間／費用預算（T5 會涵蓋費用）
+
+---
+
 ## 後續任務測試結果（待補）

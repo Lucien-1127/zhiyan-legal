@@ -20,6 +20,7 @@
 | 端到端法律查證鏈 | PASS | `ae9aed9` |
 | T1 工作區系統＋CLI 子命令框架 | PASS | `f9af8b3` |
 | T2 BYOK 安全＋Provider 泛化 | PASS | `dc803ba` |
+| T3 任務生命週期＋Agent Loop | **PARTIAL** | `3ce31f1` |
 
 ---
 
@@ -62,7 +63,11 @@
 
 ---
 
-## 任務 T3：任務生命週期 ＋ Agent Loop（最高難度）
+## 任務 T3：任務生命週期 ＋ Agent Loop（最高難度）　⚠️ PARTIAL（`3ce31f1`）
+
+> **已完成**：Task 模型＋狀態機、AgentLoop 骨架、工具執行記錄、max_steps 停止、
+> 中斷 resume、規則式規劃（結構化目標→plan）、真實法規查證 integration。
+> **未完成**：LLM 驅動「意圖理解」（自然語言→plan）與「重規劃」；重試／時間／費用預算。
 
 **目標**：從「單次問答」升級為「多步驟自主代理」：規劃→工具→檢查→重規劃→交付，中斷可恢復。
 
