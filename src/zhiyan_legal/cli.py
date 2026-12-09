@@ -27,7 +27,7 @@ from .application import ZhiyanApplicationEngine
 
 
 # v4.0 子命令（dispatch 到對應 cli 模組）；其餘走 legacy query 路徑。
-_SUBCOMMANDS = frozenset({"init", "workspace", "auth"})
+_SUBCOMMANDS = frozenset({"init", "workspace", "auth", "agent"})
 
 
 def setup_logging(level: str = "WARNING") -> None:
@@ -97,6 +97,10 @@ def main():
             from .auth_cli import dispatch as auth_dispatch
 
             raise SystemExit(auth_dispatch(argv[1:]))
+        if argv[0] == "agent":
+            from .application.agent_cli import main as agent_main
+
+            raise SystemExit(agent_main(argv[1:]))
         from .workspace_cli import dispatch
 
         raise SystemExit(dispatch(argv))
