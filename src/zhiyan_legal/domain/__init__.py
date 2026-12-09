@@ -21,6 +21,14 @@ from .evidence import (
 )
 from .execution import ExecutionContext, ExecutionStatus
 from .risk import Jurisdiction, ProcedureStage, RiskLevel, TaskMode
+from .task import (
+    PermissionDecision,
+    Subtask,
+    Task,
+    TaskStatus,
+    ToolCallRecord,
+    ToolCallStatus,
+)
 
 __all__ = [
     "ClaimId",
@@ -48,4 +56,10 @@ __all__ = [
     "AnswerMeta",
     "DecisionRecord",
     "ExecutionContext",
+    "PermissionDecision",
+    "Subtask",
+    "Task",
+    "TaskStatus",
+    "ToolCallRecord",
+    "ToolCallStatus",
 ]
