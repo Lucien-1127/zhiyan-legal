@@ -58,19 +58,25 @@ def print_task_list() -> None:
 
 
 def _run_verify(args) -> None:
-    """查證入口：呼叫 canonical retriever，回傳結構化 Evidence JSON。
+    """查證入口：走端到端查證鏈（查證 → 驗證 → 綁定 → 閘門 → 受控交付）。
 
-    與 dry-run 明確區分：dry-run 只組 prompt；本入口實際呼叫查證工具，
-    回傳來源定位、原文、版本、適用時點、查詢時間與查證狀態。
+    回傳結構化結果：decision、verified、evidence、citations。
+    與 dry-run 明確區分：dry-run 只組 prompt，本入口實際查證。
     """
 
-    from .application.retriever import retrieve_judgments, retrieve_law_articles
+    from .application.verify_chain import verify_law
 
     if args.verify_judgment:
-        payload = asyncio.run(retrieve_judgments(args.verify_judgment))
+        payload = {
+            "verified": False,
+            "decision": "STOP",
+            "error_message": "判決查證尚未實作（P0 僅支援法規查證）",
+            "evidence": [],
+            "citations": [],
+        }
     else:
         payload = asyncio.run(
-            retrieve_law_articles(
+            verify_law(
                 law_name=args.verify_law or "",
                 pcode=args.pcode or "",
                 article_no=args.article or "",
