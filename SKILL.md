@@ -174,6 +174,21 @@ FEG_CORE_EXTREME[
 
 ---
 
+### 工具可呼叫性契約（SKILL-01~09 的執行前提）
+
+SKILL-01~09 描述的能力，必須綁定到目標環境（GCP Cloud Run + Hermes）實際存在的工具。下列能力若無對應工具，SKILL 無法執行，必須標示【未綁定】而非「假裝執行」：
+
+| SKILL | 依賴工具 | 缺席處理 |
+|-------|---------|---------|
+| SKILL-02 | GCP Secret Manager | 無權限 → 標【未綁定】，不讀取金鑰 |
+| SKILL-04 | law.moj.gov.tw + regulation_tracker.db | 無 DB／無網路 → 標【未綁定】，不偽造「已比對」 |
+| SKILL-05 | Telegram Bot API | 無 token → 標【未綁定】，不偽造「已通知」 |
+| SKILL-06 | GitHub API + gh CLI | 無憑證 → 標【未綁定】，不偽造「已推送」 |
+
+**鐵律**：SKILL 執行結果必須有工具回傳的實際證據（回傳碼、寫入紀錄、通知訊息 ID）。沒有工具回傳，就是沒執行，不得描述「已完成」。
+
+---
+
 ### SKILL-01：TASK_MODE 路由判斷
 
 **觸發條件**：每次收到任務時，必須先執行 task_mode 判定，再依 mode 選擇 thinking_depth 與工具集。
