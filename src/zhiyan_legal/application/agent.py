@@ -98,13 +98,22 @@ class AgentLoop:
         *,
         tools: dict[str, Tool] | None = None,
         max_steps: int = 20,
+        planner=None,
+        max_replans: int = 3,
     ) -> None:
         self.repo = TaskRepository(workspace_path)
         self.tools = tools if tools is not None else default_tools()
         self.max_steps = max_steps
+        self.planner = planner          # 可選 LLMPlanner（duck typing，避免循環 import）
+        self.max_replans = max_replans
 
     async def run(self, task: Task) -> Task:
-        """執行任務並持續持久化；中斷後可重新載入同 task 再跑。"""
+        """執行任務並持續持久化；中斷後可重新載入同 task 再跑。
+
+        若 ``task.plan`` 為空且提供 ``planner``，先以 LLM 規劃；
+        若 plan 執行完仍未完成（證據不足/有阻塞）且可重規劃，則重新規劃
+        （最多 ``max_replans`` 次），作為「重規劃」環節。
+        """
 
         execution_id = uuid4().hex
         task = task.model_copy(update={"max_steps": self.max_steps})
@@ -112,10 +121,14 @@ class AgentLoop:
 
         if task.status is TaskStatus.PENDING:
             task = task.transition(TaskStatus.PLANNING)
+            if not task.plan and self.planner is not None:
+                plan = await self.planner.plan(task.objective, self.tools)
+                task = task.model_copy(update={"plan": plan})
             self.repo.save(task)
             task = task.transition(TaskStatus.RUNNING)
             self.repo.save(task)
 
+        replans = 0
         while not task.is_terminal:
             if task.exceeded_step_limit():
                 task = task.add_blocker(
@@ -126,6 +139,15 @@ class AgentLoop:
 
             pending = self._next_pending(task)
             if pending is None:
+                # plan 全部執行完，但任務仍未完成
+                if self._can_replan(task, replans):
+                    new_plan = await self.planner.replan(task, self.tools)
+                    # 替換 plan（非追加）：歷史失敗留在 execution_history，
+                    # 證據累積在 evidence_refs，不丟失審計軌跡。
+                    task = task.model_copy(update={"plan": new_plan})
+                    replans += 1
+                    self.repo.save(task)
+                    continue
                 task = self._finalize(task)
                 self.repo.save(task)
                 break
@@ -140,6 +162,15 @@ class AgentLoop:
 
         self.repo.save(task)
         return task
+
+    def _can_replan(self, task: Task, replans: int) -> bool:
+        """是否觸發重規劃：有 planner、未達上限、且尚未有完成證據。"""
+
+        return (
+            self.planner is not None
+            and replans < self.max_replans
+            and not task.can_complete()
+        )
 
     # ── 內部 ───────────────────────────────────────────────────────────
 
