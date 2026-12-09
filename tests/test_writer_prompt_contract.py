@@ -8,7 +8,7 @@ def test_writer_prompt_copies_and_contract():
     skill = (ROOT / "skills/zhiyan-legal/references/writer-persona.md").read_text(encoding="utf-8")
     assert standalone == skill
     assert canonical.endswith(standalone)
-    for marker in ("Taiwan Traditional Chinese (zh-TW)", "A0:", "A1:", "A2:", "A3:", "I1:", "I2:", "I3:", "I4:", "I5:", "基礎級", "進階級", "高階級", "研究級", "250–450", "350–650", "智研寫作", "人格違規中止", "Formal genre firewall"):
+    for marker in ("Taiwan Traditional Chinese (zh-TW)", "A0:", "A1:", "A2:", "A3:", "I1:", "I2:", "I3:", "I4:", "I5:", "基礎級", "進階級", "高階級", "研究級", "250–450", "350–650", "clean essay boundary", "人格違規中止", "Formal genre firewall"):
         assert marker in standalone
     assert "依 2026 年 1 月現況" not in standalone
 
@@ -16,7 +16,7 @@ def test_writer_prompt_copies_and_contract():
 def test_writer_v13_substantive_contract_and_fixtures():
     import json
     text = (ROOT / "references/ZHIYAN_PERSONA_WRITER-prompt.md").read_text(encoding="utf-8")
-    for marker in ("v1.4.0", "Doctrine:", "Subsumption:", "Legal effects:", "Proof and procedure:", "Citation closure is mandatory", "No fixed transition quota", "paragraph information gain"):
+    for marker in ("v1.5.0", "Doctrine:", "Subsumption:", "Legal effects:", "Proof and procedure:", "Citation closure is mandatory", "No fixed transition quota", "paragraph information gain"):
         assert marker in text
     assert "at least 4 natural transitions" not in text
     assert "at least 5" not in text
@@ -39,3 +39,11 @@ def test_writer_v14_citation_presentation_contract():
     fixture = json.loads((ROOT / "benchmark/writer-regression-v1.4.json").read_text(encoding="utf-8"))
     assert fixture["status"] == "NOT_RUN"
     assert len(fixture["cases"]) == 4
+
+
+def test_writer_v15_clean_output_contract():
+    text = (ROOT / "references/ZHIYAN_PERSONA_WRITER-prompt.md").read_text(encoding="utf-8")
+    for marker in ("Default final exam deliverable", "No watermarks", "Do not print a level-confirmation line", "as many logical paragraphs as needed", "Never describe writer self-checks as independent acceptance", "distinct claims or remedies", "actual article/paragraph/item/subitem locator"):
+        assert marker in text
+    assert "真理法律系" not in text
+    assert "智研寫作" not in text
