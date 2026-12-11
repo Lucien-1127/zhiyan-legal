@@ -26,6 +26,10 @@ from .loader import compose, count_tokens
 from .application import ZhiyanApplicationEngine
 
 
+# v4.0 子命令（dispatch 到對應 cli 模組）；其餘走 legacy query 路徑。
+_SUBCOMMANDS = frozenset({"init", "workspace", "auth", "agent"})
+
+
 def setup_logging(level: str = "WARNING") -> None:
     """Configure the zhiyan_legal logger (default: WARNING to suppress noise)."""
     logging.basicConfig(
@@ -57,7 +61,50 @@ def print_task_list() -> None:
         print(f"  {'':15s}  範例關鍵字：{kw_str}\n")
 
 
+def _run_verify(args) -> None:
+    """查證入口：走端到端查證鏈（查證 → 驗證 → 綁定 → 閘門 → 受控交付）。
+
+    回傳結構化結果：decision、verified、evidence、citations。
+    與 dry-run 明確區分：dry-run 只組 prompt，本入口實際查證。
+    """
+
+    from .application.verify_chain import verify_law
+
+    if args.verify_judgment:
+        payload = {
+            "verified": False,
+            "decision": "STOP",
+            "error_message": "判決查證尚未實作（P0 僅支援法規查證）",
+            "evidence": [],
+            "citations": [],
+        }
+    else:
+        payload = asyncio.run(
+            verify_law(
+                law_name=args.verify_law or "",
+                pcode=args.pcode or "",
+                article_no=args.article or "",
+            )
+        )
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+
+
 def main():
+    # ── v4.0 子命令 dispatch（zhiyan init / workspace / auth）──
+    argv = sys.argv[1:]
+    if argv and argv[0] in _SUBCOMMANDS:
+        if argv[0] == "auth":
+            from .auth_cli import dispatch as auth_dispatch
+
+            raise SystemExit(auth_dispatch(argv[1:]))
+        if argv[0] == "agent":
+            from .application.agent_cli import main as agent_main
+
+            raise SystemExit(agent_main(argv[1:]))
+        from .workspace_cli import dispatch
+
+        raise SystemExit(dispatch(argv))
+
     parser = argparse.ArgumentParser(
         description="智研AI法律工作站 — Zhiyan AI Legal System",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -84,6 +131,14 @@ Examples:
                         help="啟用模擬模式（接受假設前提推演）")
     parser.add_argument("--output", choices=["text", "json"], default="text",
                         help="輸出格式（預設 text，json 輸出結構化資料）")
+    parser.add_argument("--verify-law", metavar="NAME", default=None,
+                        help="查證法規條文並回傳結構化 Evidence")
+    parser.add_argument("--verify-judgment", metavar="KEYWORD", default=None,
+                        help="查證判決並回傳結構化 Evidence")
+    parser.add_argument("--article", metavar="NO", default="",
+                        help="配合 --verify-law 指定條號")
+    parser.add_argument("--pcode", metavar="PCODE", default="",
+                        help="配合 --verify-law 指定法規代碼（取代名稱解析）")
 
     args = parser.parse_args()
 
@@ -93,6 +148,11 @@ Examples:
     # ── --list-tasks ──
     if args.list_tasks:
         print_task_list()
+        return
+
+    # ── 查證入口（verify）：查證後回傳結構化 Evidence，不做模型推論 ──
+    if args.verify_law or args.verify_judgment:
+        _run_verify(args)
         return
 
     # ── Require query ──
@@ -125,7 +185,7 @@ Examples:
             result_data["response"] = f"[DRY-RUN] 不呼叫 provider：{query}"
         else:
             context, meta, content = asyncio.run(
-                ZhiyanApplicationEngine().query_async(query, task=task)
+                ZhiyanApplicationEngine().query_async(query, task=task, model=args.model)
             )
             result_data.update({
                 "response": content,
@@ -150,7 +210,7 @@ Examples:
         result = f"[DRY-RUN] 不呼叫 provider：{query}"
     else:
         _, meta, result = asyncio.run(
-            ZhiyanApplicationEngine().query_async(query, task=task)
+            ZhiyanApplicationEngine().query_async(query, task=task, model=args.model)
         )
         if meta.decision.value != "DELIVER":
             print(f"\n決策：{meta.decision.value}")

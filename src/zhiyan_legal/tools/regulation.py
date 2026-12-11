@@ -133,8 +133,8 @@ class RegulationApiAdapter(BaseToolAdapter):
         if article_no and selected:
             selected = [max(selected, key=lambda item: _version_key(item[0]))]
         return [
-            _article_evidence(pcode, law_name, version, number)
-            for version, number, _content in selected
+            _article_evidence(pcode, law_name, version, number, content)
+            for version, number, content in selected
         ]
 
     async def search_regulations(self, keyword: str):
@@ -185,7 +185,9 @@ def _law_evidence(item: Any) -> Evidence:
     )
 
 
-def _article_evidence(pcode: str, law_name: str, version: str, number: str) -> Evidence:
+def _article_evidence(
+    pcode: str, law_name: str, version: str, number: str, content: str
+) -> Evidence:
     return Evidence(
         source_id=pcode,
         source_type=SourceType.STATUTE,
@@ -194,6 +196,8 @@ def _article_evidence(pcode: str, law_name: str, version: str, number: str) -> E
         jurisdiction=Jurisdiction.TW,
         retrieved_at=datetime.now(timezone.utc),
         effective_at=_parse_version(version),
+        version=version,
+        original_text=content,
         verification="UNVERIFIED",
         level=EvidenceLevel.NEED_CHECK,
     )

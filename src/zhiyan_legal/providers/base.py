@@ -36,6 +36,7 @@ class ProviderRequest(BaseModel):
     evidence_ids: list[str] = Field(default_factory=list)
     output_schema: str = "default"
     timeout_seconds: float = 60.0
+    model: str | None = None
 
 
 class ProviderResponse(BaseModel):

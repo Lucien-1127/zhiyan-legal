@@ -4,12 +4,14 @@
 使用 mcp-taiwan-legal-db 套件，即時查詢 judgment.judicial.gov.tw，
 免帳密、無時間限制。
 
-8 個工具：
+已實作工具（4 個）：
   search_judgments     — 全文搜尋判決
   get_judgment         — 依 JID/URL 取得判決全文
   query_regulation     — 查法條（全國法規資料庫）
-  get_pcode            — 法規名稱轉代碼
   search_regulations   — 搜尋法規
+
+尚未實作工具（4 個，規劃中）：
+  get_pcode            — 法規名稱轉代碼
   get_interpretation   — 查釋憲（含 868 筆離線資料）
   search_interpretations — 搜尋釋憲
   get_citations        — 引用關係圖

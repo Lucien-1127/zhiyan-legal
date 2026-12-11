@@ -175,6 +175,8 @@ def lcs_diff(old_text: str, new_text: str, max_len: int = 6000) -> list[dict]:
 
     若文字過長（> max_len 字元）則退回到全文 level diff。
     """
+    import difflib
+
     a = old_text or ""
     b = new_text or ""
     n, m = len(a), len(b)
@@ -197,40 +199,21 @@ def lcs_diff(old_text: str, new_text: str, max_len: int = 6000) -> list[dict]:
     if a == b:
         return [{"t": "=", "s": a}]
 
-    # LCS DP (iterative, 2-row)
-    prev = [0] * (m + 1)
-    for i in range(n):
-        curr = [0] * (m + 1)
-        for j in range(m):
-            if a[i] == b[j]:
-                curr[j + 1] = prev[j] + 1
-            else:
-                curr[j + 1] = max(curr[j], prev[j + 1])
-        prev = curr
-
-    # 回溯
-    ops = []
-    i, j = n, m
-    while i > 0 or j > 0:
-        if i > 0 and j > 0 and a[i - 1] == b[j - 1]:
-            t, s = "=", a[i - 1]
-            i -= 1
-            j -= 1
-        elif j > 0 and (i == 0 or prev[j] < prev[j - 1]):
-            t, s = "+", b[j - 1]
-            j -= 1
-        elif i > 0:
-            t, s = "-", a[i - 1]
-            i -= 1
-        else:
-            break  # safety
-        if ops and ops[-1]["t"] == t:
-            ops[-1]["s"] = s + ops[-1]["s"]
-        else:
-            ops.insert(0, {"t": t, "s": s})
-    # Use prev for next iteration? No, this is one-shot.
-    # Actually the prev variable holds the last DP row.
-    # Let me just return the result.
+    matcher = difflib.SequenceMatcher(a=a, b=b)
+    ops: list[dict] = []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            ops.append({"t": "=", "s": a[i1:i2]})
+        elif tag == "delete":
+            ops.append({"t": "-", "s": a[i1:i2]})
+        elif tag == "insert":
+            ops.append({"t": "+", "s": b[j1:j2]})
+        elif tag == "replace":
+            # 替換 = 先刪舊、再增新（保持 '-/+' 兩態語意）
+            if i1 < i2:
+                ops.append({"t": "-", "s": a[i1:i2]})
+            if j1 < j2:
+                ops.append({"t": "+", "s": b[j1:j2]})
 
     return ops
 

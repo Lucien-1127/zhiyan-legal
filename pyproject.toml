@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zhiyan-legal"
-version = "3.8.0"
+version = "5.0.0"
 description = "智研AI法律工作站 — A reproducible study of citation-grounding and safety-routing for legal LLMs"
 authors = [
     {name = "Lucien", email = "ysga1127@gmail.com"}
@@ -79,6 +79,7 @@ rag = [
 ]
 
 [project.scripts]
+zhiyan = "zhiyan_legal.cli:main"
 zhiyan-legal = "zhiyan_legal.cli:main"
 zhiyan-judgment-rag = "zhiyan_legal.judgment_rag_cli:main"
 

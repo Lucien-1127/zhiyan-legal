@@ -19,6 +19,9 @@ const input = $('#messageInput');
 const sendBtn = $('#sendBtn');
 const statusText = $('#statusText');
 const loadingOverlay = $('#loadingOverlay');
+const inputArea = $('#inputArea');
+const centersView = $('#centersView');
+const centersGrid = $('#centersGrid');
 
 // ─── 初始化 ────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -270,4 +273,61 @@ function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
   return div.innerHTML;
+}
+
+// ─── 系統中心視圖 ──────────────────────────────────
+function showView(mode) {
+  document.querySelectorAll('.nav-btn[data-mode]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+  const showCenters = mode === 'centers';
+  chatArea.style.display = showCenters ? 'none' : '';
+  inputArea.style.display = showCenters ? 'none' : '';
+  centersView.style.display = showCenters ? 'block' : 'none';
+  if (showCenters) loadCenters();
+}
+
+const CAP_KIND_LABEL = {
+  cli: 'CLI',
+  api: 'API',
+  module: '模組',
+  web: '前端',
+  mobile: '手機端',
+  planned: '規劃中',
+};
+
+async function loadCenters() {
+  centersGrid.innerHTML = '<div class="centers-loading">載入中...</div>';
+  try {
+    const res = await fetch('/api/centers');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    renderCenters(data.centers || []);
+  } catch (e) {
+    centersGrid.innerHTML = `<div class="centers-error">載入失敗：${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderCenters(centers) {
+  centersGrid.innerHTML = centers
+    .map((c) => {
+      const ready = c.ready;
+      const caps = (c.capabilities || [])
+        .map(
+          (cap) =>
+            `<li class="center-cap"><span class="cap-kind">${CAP_KIND_LABEL[cap.kind] || cap.kind}</span> ${escapeHtml(cap.description)}</li>`
+        )
+        .join('');
+      return `
+        <article class="center-card${ready ? '' : ' not-ready'}">
+          <header class="center-card-header">
+            <h3>${escapeHtml(c.name)}</h3>
+            <span class="center-status">${ready ? '已就緒' : '規劃中'}</span>
+          </header>
+          <div class="center-key">${escapeHtml(c.key)}</div>
+          <ul class="center-caps">${caps}</ul>
+        </article>
+      `;
+    })
+    .join('');
 }

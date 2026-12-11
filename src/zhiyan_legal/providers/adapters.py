@@ -35,7 +35,7 @@ class _OpenAICompatibleAdapter(BaseProviderAdapter):
             f"Evidence IDs: {', '.join(request.evidence_ids) or '(none)'}"
         )
         return {
-            "model": self.config.default_model,
+            "model": request.model or self.config.default_model,
             "messages": [
                 {"role": "system", "content": role_context},
                 {"role": "user", "content": request.instructions},
@@ -122,6 +122,92 @@ class OpenRouterProviderAdapter(_OpenAICompatibleAdapter):
     """Adapter bound to OpenRouter's endpoint and an OpenRouter key/model."""
 
 
+class GenericOpenAICompatibleAdapter(_OpenAICompatibleAdapter):
+    """Adapter for any OpenAI-compatible endpoint given an explicit base_url.
+
+    This covers self-hosted gateways (e.g. vLLM, LiteLLM, LocalAI, Ollama's
+    ``/v1`` compatibility endpoint) as well as smaller providers that expose
+    the chat-completions wire shape.
+    """
+
+
+class OllamaProviderAdapter(BaseProviderAdapter):
+    """Adapter for a local Ollama server using its native ``/api/chat``.
+
+    Ollama is local and keyless, so no Authorization header is sent.  Its
+    response shape differs from the OpenAI wire format and is parsed here.
+    """
+
+    def _payload(self, request: ProviderRequest) -> dict[str, Any]:
+        role_context = (
+            f"Role: {request.role.value}\n"
+            f"Output schema: {request.output_schema}\n"
+            f"Evidence IDs: {', '.join(request.evidence_ids) or '(none)'}"
+        )
+        return {
+            "model": request.model or self.config.default_model,
+            "messages": [
+                {"role": "system", "content": role_context},
+                {"role": "user", "content": request.instructions},
+            ],
+            "stream": False,
+        }
+
+    async def complete(self, request: ProviderRequest) -> ProviderResponse:
+        url = self.config.base_url.rstrip("/") + "/api/chat"
+        started = time.monotonic()
+        try:
+            timeout = min(request.timeout_seconds, self.config.timeout_seconds)
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                response = await client.post(url, json=self._payload(request))
+        except httpx.TimeoutException as exc:
+            raise ProviderTimeoutError(
+                f"{self.provider_name} request timed out",
+                provider_name=self.provider_name,
+            ) from exc
+        except httpx.TransportError as exc:
+            raise ProviderConnectionError(
+                f"{self.provider_name} connection failed: {exc}",
+                provider_name=self.provider_name,
+            ) from exc
+
+        if response.status_code == 429:
+            raise ProviderRateLimitError(
+                f"{self.provider_name} rate limited (HTTP 429)",
+                provider_name=self.provider_name,
+                status_code=429,
+            )
+        if response.status_code >= 400:
+            raise ProviderHTTPError(
+                f"{self.provider_name} returned HTTP {response.status_code}",
+                provider_name=self.provider_name,
+                status_code=response.status_code,
+            )
+
+        try:
+            data = response.json()
+            content = data["message"]["content"]
+            if not isinstance(content, str):
+                raise TypeError("message content is not text")
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            raise ProviderHTTPError(
+                f"{self.provider_name} returned an invalid response",
+                provider_name=self.provider_name,
+            ) from exc
+
+        tokens_used = data.get("eval_count", 0)
+        if not isinstance(tokens_used, int):
+            tokens_used = 0
+        return ProviderResponse(
+            task_id=request.task_id,
+            content=content,
+            model=str(data.get("model") or self.config.default_model),
+            provider_name=self.provider_name,
+            tokens_used=tokens_used,
+            latency_ms=(time.monotonic() - started) * 1000,
+        )
+
+
 def _content_from_response(data: dict[str, Any]) -> str:
     choices = data["choices"]
     message = choices[0]["message"]
@@ -140,6 +226,8 @@ def _content_from_response(data: dict[str, Any]) -> str:
 __all__ = [
     "DeepSeekProviderAdapter",
     "GeminiProviderAdapter",
+    "GenericOpenAICompatibleAdapter",
+    "OllamaProviderAdapter",
     "OpenAIProviderAdapter",
     "OpenRouterProviderAdapter",
 ]

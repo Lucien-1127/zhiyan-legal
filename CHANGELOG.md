@@ -6,6 +6,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [5.0.0] — 2026-12-10
+
+### 🟢 Features
+
+- **十大功能域中心（A–J）**：新增 Center 抽象 + CenterRegistry（`src/zhiyan_legal/centers/`），把既有模組組織成十大中心——法律研究／裁判書／案件管理／法律文件／法規監控／AI 研究引擎／知識管理／系統管理／Web 前端／Flutter 手機端。能力宣告誠實：已實作者映射真實 CLI/API/模組，規劃中者標 `planned`。
+
+- **系統中心 API 與前端**：新增 `GET /api/centers` 端點，回傳十大中心清單、能力與健康狀態；前端新增「系統中心」視圖。
+
+- **整合 v4.0 agent**：Agent Loop、規劃、記憶、權限、預算、壓縮、工作區、憑證（BYOK）；providers 支援 Ollama／自訂 OpenAI-compatible endpoint；CLI 新增 `agent`/`init`/`workspace`/`auth` 子命令 + `--verify-law` 查證（`zhiyan-legal "<問題>"` 用法保留）。
+
+- **案件管理中心核心**：`Case` 模型 + `CaseRepository`（CRUD）。
+
+### 🟡 Improvements
+
+- **一鍵安裝**：`install.sh`——假設乾淨環境，逐項檢查 Python/pip/git（有就跳過、沒有依平台自動裝），idempotent。
+
+- **法規差異比對修復**：`lcs_diff` 回溯邏輯改用 `difflib`（修復 insert/delete 案例回傳錯誤 ops）。
+
+### 🔧 Fixes
+
+- 測試 fake 腳本 shebang 可攜性（Android 無 `/usr/bin/env`，改 `/bin/sh` + POSIX `case`）。
+
+### ✅ Tests
+
+- 599 passed / 0 failed（測試套件全綠）。
+
+---
+
 ## [3.8.0] — 2026-12-09
 
 ### 🟢 Features
