@@ -3,6 +3,8 @@
 from .adapters import (
     DeepSeekProviderAdapter,
     GeminiProviderAdapter,
+    GenericOpenAICompatibleAdapter,
+    OllamaProviderAdapter,
     OpenAIProviderAdapter,
     OpenRouterProviderAdapter,
 )
@@ -24,6 +26,8 @@ __all__ = [
     "BaseProviderAdapter",
     "DeepSeekProviderAdapter",
     "GeminiProviderAdapter",
+    "GenericOpenAICompatibleAdapter",
+    "OllamaProviderAdapter",
     "OpenAIProviderAdapter",
     "OpenRouterProviderAdapter",
     "ProviderConfig",
