@@ -20,16 +20,17 @@
 > [!IMPORTANT]
 > 智研協助整理法律資訊，不是律師服務，也不保證模型輸出正確。涉及訴訟期間、重大財產、刑事責任或人身安全時，請核對最新法源並諮詢合格專業人士。
 
-## 安裝與使用（v4.0）
+## 安裝與使用（v5.0）
 
-先裝好再談。
+先裝好再談。最快是 clone 後跑一鍵安裝：
 
 ```bash
-pip install setuptools wheel
-pip install "git+https://github.com/Lucien-1127/zhiyan-legal.git@feat/v4.0-agent" --no-deps
+git clone https://github.com/Lucien-1127/zhiyan-legal.git
+cd zhiyan-legal
+bash install.sh
 ```
 
-依賴已經在了的話，`--no-deps` 省掉重裝的麻煩。裝完 `zhiyan` 是主命令，`zhiyan-legal` 是查證入口。
+install.sh 會自己檢查 Python、pip、git，缺什麼補什麼，已經裝好的就跳過；重跑也不會有副作用。裝完 `zhiyan` 是主命令，`zhiyan-legal` 是查證入口。
 
 ```bash
 zhiyan init --dir ~/zhiyan-workspace   # 建工作區，重跑不會蓋掉你的東西
@@ -46,6 +47,8 @@ zhiyan-legal --verify-law "刑法" --pcode C0000001 --article 310
     來源：https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=C0000001&flno=310
     條文：意圖散布於眾，而指摘或傳述足以毀損他人名譽之事者…
 ```
+
+這版把系統拆成十大中心——法律研究、裁判書、案件管理、文件、法規監控、AI 引擎、知識管理、系統管理，加上 Web 前端和 Flutter 手機端。想一眼看全貌，開系統中心（`/api/centers`）就有清單。
 
 法規查證開箱就能用（repo 內建 22 條快照）。判決查證還沒做，真 LLM 規劃要先設 provider；離線時它只認「查證 <pcode> 第N條」這種明確寫法，太含糊的自然語言還是得接模型。
 
