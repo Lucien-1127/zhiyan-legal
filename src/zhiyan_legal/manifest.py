@@ -67,8 +67,7 @@ TASK_LAYERS: Dict[str, List[Layer]] = {
         Layer("Tutor Persona",     "40_模組與人格層", ["52_人格_教學_v1.1.0.md"]),
     ],
     "LEGAL_WRITER": [
-        # FIXME: 目前無獨立書狀起草模組文件，暫時指向訴訟策略
-        Layer("Legal Writer",      "40_模組與人格層", ["40_模組_訴訟策略_v2.2.0.md"]),
+        Layer("Legal Writer",      "40_模組與人格層", ["48_人格_法律書狀師_LEGAL_WRITER_v1.0.0.md"]),
     ],
     "LITIGATION": [
         Layer("Litigation Module", "40_模組與人格層", ["40_模組_訴訟策略_v2.2.0.md"]),
@@ -81,13 +80,14 @@ TASK_LAYERS: Dict[str, List[Layer]] = {
         Layer("Courtroom Module",  "40_模組與人格層", ["43_模組_法庭模擬_v1.1.0.md"]),
     ],
     "WRITER": [
-        Layer("Writer Persona",    "40_模組與人格層", ["40_模組_訴訟策略_v2.2.0.md"]),
+        Layer("Writer Persona",    "40_模組與人格層", ["46_人格_申論寫作_WRITER_v1.0.0.md"]),
     ],
     "PROMPT_ENGINEER": [
-        Layer("Prompt Engineer",   "10_核心控制層", ["09_AGENT_SYSTEM_PROMPT_v1.0.0.md"]),
+        Layer("Prompt Engineer",   "40_模組與人格層", ["47_模式_提示詞工程師_PROMPT_ENGINEER_v1.0.0.md"]),
     ],
     "CONTRACT": [
-        Layer("Contract Risk",     "40_模組與人格層", ["50_人格_顧問_v1.1.0.md"]),
+        Layer("Contract Writer",   "40_模組與人格層", ["48_人格_法律書狀師_LEGAL_WRITER_v1.0.0.md"]),
+        Layer("Contract Risk",     "40_模組與人格層", ["49_模組_合約風險策略_CONTRACT_RISK_v1.0.0.md"]),
     ],
 }
 

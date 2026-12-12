@@ -19,6 +19,11 @@
 聯網官方條文 [1] ＞ 判決書/憲法法庭 [2] ＞ 學術 [3] ＞ 新聞 [4]（僅背景）
 ```
 
+
+## 申論寫作呈現例外（WRITER / ESSAY_TEST）
+
+This exception affects presentation only. Default exam prose names statutes and relevant verified decisions naturally in sentences; no [1]/[T1] markers, URLs, footnotes or source-list blocks inside the exam copy. All existing evidence, applicability, exact quotation, claim-source mapping, safety and delivery gates remain mandatory. Keep source locators in the verified evidence layer; when requested or required by the host, present a separate verification annex outside the exam copy. Never claim evidence has been saved without an actual successful operation. Research/report/publication formats retain their applicable citation rules; preserve host schemas and mandatory platform citations outside the exam copy.
+
 ## 使用規則
 
 - **Inline 標記**：來源首次出現時標 [N]，同段落重複引用不再標
