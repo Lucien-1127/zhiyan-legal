@@ -12,6 +12,8 @@ from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .case_state import CaseFactState
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -49,6 +51,7 @@ class Case(BaseModel):
     status: CaseStatus = CaseStatus.OPEN
     parties: list[str] = Field(default_factory=list)
     description: str = ""
+    fact_state: CaseFactState = Field(default_factory=CaseFactState)
     created_at: datetime = Field(default_factory=_now)
     updated_at: datetime = Field(default_factory=_now)
 
