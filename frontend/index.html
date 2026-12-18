@@ -21,8 +21,11 @@
     </div>
 
     <nav class="sidebar-nav">
-      <button class="nav-btn active" data-mode="chat">
+      <button class="nav-btn active" data-mode="chat" onclick="showView('chat')">
         <span>💬</span> 查法律問題
+      </button>
+      <button class="nav-btn" data-mode="centers" onclick="showView('centers')">
+        <span>⚙️</span> 系統中心
       </button>
       <button class="nav-btn" onclick="newChat()">
         <span>🆕</span> 新對話
@@ -91,7 +94,7 @@
     </div>
 
     <!-- 輸入區 -->
-    <div class="input-area">
+    <div class="input-area" id="inputArea">
       <div class="input-wrapper">
         <textarea
           id="messageInput"
@@ -109,6 +112,15 @@
         <span class="input-hint">Enter 送出 · Shift+Enter 換行</span>
         <span class="input-disclaimer">重要權益請再由律師或主管機關確認</span>
       </div>
+    </div>
+
+    <!-- 系統中心視圖 -->
+    <div class="centers-view" id="centersView" style="display:none">
+      <div class="centers-header">
+        <h2>系統中心</h2>
+        <p>十大功能域中心的能力與狀態</p>
+      </div>
+      <div class="centers-grid" id="centersGrid"></div>
     </div>
   </main>
 

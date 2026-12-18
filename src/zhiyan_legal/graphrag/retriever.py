@@ -101,14 +101,15 @@ class GraphRAGRetriever:
         }
 
     def query_with_hyde(self, text: str, top_k: int = 5) -> Dict[str, Any]:
-        """HyDE 增強查詢（Hypothetical Document Embedding）
+        """HyDE 增強查詢（Hypothetical Document Embedding）— 尚未實作。
 
-        先用 LLM 生成假設性回答，再用該回答做向量檢索。
-        可提升抽象問題的召回率。
+        規劃：先用 LLM 生成假設性回答，再用該回答做向量檢索，
+        可提升抽象問題的召回率。目前未接線，呼叫會明確失敗，
+        避免誤以為已取得 HyDE 增益。
         """
-        # TODO: 用輕量 LLM 生成 hyde_doc
-        # 暫時 fallback 到一般 query
-        return self.query(text, top_k=top_k)
+        raise NotImplementedError(
+            "HyDE 查詢尚未實作；請改用 query() 進行一般向量檢索"
+        )
 
     def enrich_response(self, query_result: Dict[str, Any]) -> Dict[str, Any]:
         """將 GraphRAG 結果格式化成 LLM-friendly 結構

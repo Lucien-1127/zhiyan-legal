@@ -81,11 +81,10 @@ def test_failed_sync_keeps_exit_code_and_run_evidence(tmp_path: Path) -> None:
     fake_bin.mkdir()
     fake_docker = fake_bin / "docker"
     fake_docker.write_text(
-        "#!/usr/bin/env bash\n"
-        "if [[ \"$*\" == *\"sync-changes\"* ]]; then\n"
-        "  printf 'simulated sync failure\\n' >&2\n"
-        "  exit 7\n"
-        "fi\n"
+        "#!/bin/sh\n"
+        "case \"$*\" in\n"
+        "  *sync-changes*) printf 'simulated sync failure\\n' >&2; exit 7 ;;\n"
+        "esac\n"
         "printf 'simulated docker %s\\n' \"$*\"\n"
     )
     fake_docker.chmod(0o755)
@@ -131,18 +130,17 @@ def test_sync_refuses_new_run_at_cutoff_without_calling_docker(tmp_path: Path) -
     docker_marker = tmp_path / "docker-called"
     fake_docker = fake_bin / "docker"
     fake_docker.write_text(
-        "#!/usr/bin/env bash\n"
+        "#!/bin/sh\n"
         f"touch {docker_marker}\n"
     )
     fake_docker.chmod(0o755)
     fake_date = fake_bin / "date"
     fake_date.write_text(
-        "#!/usr/bin/env bash\n"
-        "if [[ \"$*\" == *\"+%H%M%S\"* ]]; then\n"
-        "  printf '053000\\n'\n"
-        "else\n"
-        "  exec /bin/date \"$@\"\n"
-        "fi\n"
+        "#!/bin/sh\n"
+        "case \"$*\" in\n"
+        "  *+%H%M%S*) printf '053000\\n' ;;\n"
+        "  *) exec /bin/date \"$@\" ;;\n"
+        "esac\n"
     )
     fake_date.chmod(0o755)
 
@@ -174,22 +172,21 @@ def test_sync_clamps_timeout_to_remaining_api_window(tmp_path: Path) -> None:
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
     fake_docker = fake_bin / "docker"
-    fake_docker.write_text("#!/usr/bin/env bash\nexit 0\n")
+    fake_docker.write_text("#!/bin/sh\nexit 0\n")
     fake_docker.chmod(0o755)
     fake_date = fake_bin / "date"
     fake_date.write_text(
-        "#!/usr/bin/env bash\n"
-        "if [[ \"$*\" == *\"+%H%M%S\"* ]]; then\n"
-        "  printf '052959\\n'\n"
-        "else\n"
-        "  exec /bin/date \"$@\"\n"
-        "fi\n"
+        "#!/bin/sh\n"
+        "case \"$*\" in\n"
+        "  *+%H%M%S*) printf '052959\\n' ;;\n"
+        "  *) exec /bin/date \"$@\" ;;\n"
+        "esac\n"
     )
     fake_date.chmod(0o755)
     timeout_marker = tmp_path / "timeout-args"
     fake_timeout = fake_bin / "timeout"
     fake_timeout.write_text(
-        "#!/usr/bin/env bash\n"
+        "#!/bin/sh\n"
         f"printf '%s\\n' \"$*\" > {timeout_marker}\n"
         "exit 0\n"
     )

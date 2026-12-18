@@ -1,5 +1,6 @@
 """Canonical, framework-independent domain contracts."""
 
+from .case import Case, CaseStatus, CaseType
 from .claims import Claim, ClaimId, ClaimKind, ClaimMateriality, ClaimStatus
 from .decision import (
     AnswerMeta,
@@ -21,8 +22,19 @@ from .evidence import (
 )
 from .execution import ExecutionContext, ExecutionStatus
 from .risk import Jurisdiction, ProcedureStage, RiskLevel, TaskMode
+from .task import (
+    PermissionDecision,
+    Subtask,
+    Task,
+    TaskStatus,
+    ToolCallRecord,
+    ToolCallStatus,
+)
 
 __all__ = [
+    "Case",
+    "CaseType",
+    "CaseStatus",
     "ClaimId",
     "SourceId",
     "CitationId",
@@ -48,4 +60,10 @@ __all__ = [
     "AnswerMeta",
     "DecisionRecord",
     "ExecutionContext",
+    "PermissionDecision",
+    "Subtask",
+    "Task",
+    "TaskStatus",
+    "ToolCallRecord",
+    "ToolCallStatus",
 ]

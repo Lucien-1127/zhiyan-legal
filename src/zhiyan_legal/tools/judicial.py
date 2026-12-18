@@ -179,6 +179,18 @@ def _judgment_evidence(item: dict[str, Any]) -> Evidence:
     if not title:
         title = f"司法院判決 {source_id}"
 
+    original_text = _text(
+        item,
+        "full_text",
+        "content",
+        "main_text",
+        "judgment_text",
+        "judgmentContent",
+        "text",
+        "全文",
+        "reason",
+    )
+
     return Evidence(
         source_id=source_id,
         source_type=SourceType.JUDGMENT,
@@ -193,6 +205,7 @@ def _judgment_evidence(item: dict[str, Any]) -> Evidence:
             "date",
             "decisionDate",
         ),
+        original_text=original_text or None,
         verification="UNVERIFIED",
         level=EvidenceLevel.NEED_CHECK,
     )

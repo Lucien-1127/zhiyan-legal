@@ -40,6 +40,7 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
 from zhiyan_legal.application import ZhiyanApplicationEngine
+from zhiyan_legal.centers import build_default_centers
 from zhiyan_legal.domain import (
     AnswerMeta, ClaimMateriality, DeliveryDecision, ExecutionContext, TaskMode, VerificationStatus,
 )
@@ -462,6 +463,36 @@ async def reload_docs(request: Request):
     except Exception as e:
         logger.error("[%s] 重新載入失敗 (%s)", rid, type(e).__name__)
         raise HTTPException(status_code=500, detail="重新載入失敗") from e
+
+
+@app.get("/api/centers")
+@limiter.limit(_RATE_LIMIT)
+def get_centers(request: Request):
+    """回傳十大功能域中心的清單、能力與健康狀態。"""
+    registry = build_default_centers()
+    return {
+        "count": len(registry.all()),
+        "dependency_problems": registry.validate(),
+        "centers": [
+            {
+                "key": center.key,
+                "name": center.name,
+                "ready": center.status().ready,
+                "detail": center.status().detail,
+                "dependencies": sorted(center.dependencies()),
+                "capabilities": [
+                    {
+                        "name": cap.name,
+                        "kind": cap.kind,
+                        "description": cap.description,
+                        "entrypoint": cap.entrypoint,
+                    }
+                    for cap in center.capabilities()
+                ],
+            }
+            for center in registry.all()
+        ],
+    }
 
 
 # ─── 靜態檔案服務（前端 SPA） ──────────────────────────
