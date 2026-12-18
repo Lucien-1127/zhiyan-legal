@@ -48,7 +48,7 @@ KEYWORD_MAP: Dict[str, str] = {
     # SIMULATION (模擬模式豁免 — 覆蓋 QC/RESEARCH/REPORT)
     "假設": "SIMULATION", "模擬": "SIMULATION",
     "推演": "SIMULATION", "假定": "SIMULATION",
-    "如果": "SIMULATION",
+    # Conditional questions about actual cases are not simulation requests.
 }
 
 ROUTE_ORDER = ["QC", "RESEARCH", "REPORT"]
@@ -112,7 +112,6 @@ def route(text: str) -> str:
     # 1b. 偵測 SIMULATION 語境（供情境敏感 SAFETY 降級使用）
     is_simulation = any(
         _keyword_in_text(kw, text)
-        for kw, task in sorted_kw if task == "SIMULATION"
         for kw, task in _SORTED_KW if task == "SIMULATION"
     )
 
